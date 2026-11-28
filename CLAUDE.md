@@ -227,6 +227,13 @@ mero-stay/
   item = full refund + commission waived + an append-only clawback deducted from later batches (never below
   zero; net = gross − commission − deductions). Settlement mismatches are computed; resolutions are notes.
   No `REFUND` rows in `payments`.
+- **Reviews, amenities and photos (ADR 0021):** reviews only by the trip's customer once the service is over
+  (Nepal time), one per item, 1–5 stars, immutable, auto-published; admins hide (final, audited); the rating is
+  computed from PUBLISHED reviews when read. Review photos are private until an admin approves them. Amenities are
+  data (`amenities` + `listing_type_amenities`, seeded by migration; a room inherits its hotel's); no amenity code in
+  application code (guard test). Listing photos use the same `DocumentStorage`: type from the bytes, metadata
+  stripped, ≤ 5 MB, public ONLY while the listing is public and only via `/api/v1/listing-photos/:id`; position 0 is
+  primary; removal is a tombstone.
 - **Partners and admins (ADR 0008):** `/partner…` needs role PARTNER and acts for one owned provider (`X-Provider-Id`
   when several); another provider's data is a 404. Wrong role for an area is 403 before any data is read. Admin writes
   and sensitive partner writes call `recordAudit` inside their transaction (append-only, secrets redacted). Bank
@@ -459,4 +466,9 @@ Before committing: `npm run format:check && npm run lint && npm run typecheck &&
   checklist: confirm Khalti's refund amount unit in the sandbox. 22 gaps open; **no launch blocker**. Gap 10
   (invoice numbering) still waits for the tax advisor. Roadmap (owner): 14 Cancellations & refunds, 15 Search
   UX, 16 Reviews, 17 Notifications, 18 Hardening.
-- **Phase 15, Reviews, amenities & listing photos:** in progress (owner's brief 2026-11-28).
+- **Phase 15, Reviews, amenities & listing photos:** on `phase/15-reviews-amenities-photos`, awaiting review (ADR
+  0021; Neon 333/333 on the second attempt, the first cut by the Mac sleeping). Owner decisions 2026-11-28: reviewable once the service is over, review photos approved by an admin, the
+  proposed amenity lists, no image library (gap 42). No review/photo gap existed to close; residual gaps 42 (no
+  resizing/re-encoding/CDN) and 43 (minimal review moderation). 24 gaps open; **no launch blocker**. Roadmap
+  (owner): 15 Reviews, amenities & photos, 16 Search UX, 17 Notifications, 18 Hardening.
+- **Next:** Phase 16 only when the owner sends its prompt.
