@@ -19,6 +19,8 @@ export interface SearchFilters {
   currency?: string;
   sort?: string;
   page?: string;
+  /** Amenity codes, comma-separated (the form sends one `amenity` parameter per tick). */
+  amenities?: string;
 }
 
 const FILTER_KEYS: readonly (keyof SearchFilters)[] = [
@@ -33,6 +35,8 @@ const FILTER_KEYS: readonly (keyof SearchFilters)[] = [
   "sort",
   "page",
 ];
+
+const AMENITY_CODE = /^[a-z][a-z0-9_]{1,40}$/;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -54,7 +58,19 @@ export function filtersFromSearchParams(
     const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
     if (value) filters[key] = value;
   }
+  // Amenities: every ticked `amenity` box (and a comma list, from links), each code once.
+  const ticked = [params.amenity, params.amenities]
+    .flatMap((raw) => (Array.isArray(raw) ? raw : raw ? [raw] : []))
+    .flatMap((value) => value.split(","))
+    .map((code) => code.trim())
+    .filter(Boolean);
+  if (ticked.length > 0) filters.amenities = [...new Set(ticked)].join(",");
   return filters;
+}
+
+/** The ticked amenity codes of the filters. */
+export function selectedAmenities(filters: SearchFilters): string[] {
+  return filters.amenities ? filters.amenities.split(",").filter(Boolean) : [];
 }
 
 export interface ApiQueryResult {
@@ -113,6 +129,12 @@ export function toApiQuery(filters: SearchFilters, currencyExponent = 2): ApiQue
     if (SORTS.has(filters.sort)) query.set("sort", filters.sort);
     else problems.push("Unknown sort order.");
   }
+  const amenities = selectedAmenities(filters);
+  if (amenities.length > 0) {
+    const valid = amenities.filter((code) => AMENITY_CODE.test(code)).slice(0, 10);
+    if (valid.length !== amenities.length) problems.push("Some amenity filters were not valid.");
+    if (valid.length > 0) query.set("amenities", valid.join(","));
+  }
   if (filters.page && /^[1-9]\d{0,3}$/.test(filters.page)) query.set("page", filters.page);
   return { query, problems };
 }
@@ -124,6 +146,7 @@ export function searchPageHref(filters: SearchFilters, page: number): string {
     const value = key === "page" ? undefined : filters[key];
     if (value) params.set(key, value);
   }
+  for (const code of selectedAmenities(filters)) params.append("amenity", code);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/search?${query}` : "/search";

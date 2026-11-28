@@ -31,6 +31,7 @@ import {
   StatusPill,
 } from "../ui/primitives";
 import { InventoryManager } from "./inventory-manager";
+import { ListingAmenitiesPanel, ListingPhotosPanel } from "./listing-media-panels";
 import { LocationPicker } from "./location-picker";
 import { ListingPolicyPanel } from "./policies-view";
 import { usePartner } from "./partner-context";
@@ -571,6 +572,8 @@ export function ListingDetailView() {
         <ListingPolicyPanel listing={listing} onSaved={(saved) => setData({ data: saved })} />
       ) : null}
       {listing.listingType.isBookable ? <InventoryManager listing={listing} /> : null}
+      <ListingPhotosPanel listingId={listing.id} title={listing.title} />
+      <ListingAmenitiesPanel listingId={listing.id} />
       {listing.status !== "SUSPENDED" ? (
         <Panel title="Edit listing">
           <ListingForm listing={listing} onSaved={(saved) => setData({ data: saved })} />

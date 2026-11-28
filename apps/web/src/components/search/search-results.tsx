@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ListingSummary, ListingType, Pagination } from "@/lib/api-types";
+import type { Amenity, ListingSummary, ListingType, Pagination } from "@/lib/api-types";
 import { categoryById, categoryOfType, resolveCategories, searchTitle } from "@/lib/categories";
 import {
   filtersFromSearchParams,
@@ -52,6 +52,13 @@ export async function SearchResults({
     if (match) filters.type = match.types[0]!.code;
   }
   const currentType = types.find((t) => t.code === filters.type);
+  // The current type's amenity checklist (data from the API; ADR 0021), for the filters.
+  const amenitiesResult = currentType
+    ? await serverApi<{ data: Amenity[] }>(
+        `/amenities?listingType=${encodeURIComponent(currentType.code)}`,
+      )
+    : null;
+  const amenities = amenitiesResult?.ok ? amenitiesResult.data.data : [];
   const currentCategory = resolved.find((c) => c.types.some((t) => t.code === filters.type));
   const { query, problems } = toApiQuery(filters, currencyExponentOf(filters.currency ?? "NPR"));
   const result = await serverApi<{ data: ListingSummary[]; pagination: Pagination }>(
@@ -95,7 +102,7 @@ export async function SearchResults({
               Filter results
             </summary>
             <div className="mt-3">
-              <ResultFilters filters={filters} />
+              <ResultFilters filters={filters} amenities={amenities} />
             </div>
           </details>
           {problems.length > 0 ? (

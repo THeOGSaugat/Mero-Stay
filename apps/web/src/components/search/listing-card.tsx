@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ListingSummary } from "@/lib/api-types";
-import { illustrationFor } from "@/lib/categories";
+import { listingImage, ratingLabel } from "@/lib/listing-media";
 import { formatMoney } from "@/lib/money";
 import { IconPin } from "../ui/icons";
 import { buttonAccent } from "../ui/primitives";
@@ -22,7 +22,8 @@ export function ListingCard({
 }) {
   const price = formatMoney(listing.basePriceMinor, listing.currency, listing.currencyExponent);
   const availability = listing.availability;
-  const illustration = illustrationFor(listing.listingType);
+  const image = listingImage(listing);
+  const rating = ratingLabel(listing.rating);
   const titleId = `listing-title-${listing.id}`;
   const row = layout === "row";
   return (
@@ -35,9 +36,11 @@ export function ListingCard({
         className={`relative shrink-0 bg-surface ${row ? "aspect-[16/9] sm:aspect-auto sm:w-56" : "aspect-[16/9]"}`}
       >
         <Image
-          src={illustration.image}
-          alt={illustration.imageAlt}
+          src={image.src}
+          alt={image.alt}
           fill
+          // A partner's photo comes from the API as stored (no resizing service yet, ADR 0021).
+          unoptimized={!image.illustrative}
           sizes={
             row
               ? "(min-width: 640px) 14rem, 100vw"
@@ -45,9 +48,11 @@ export function ListingCard({
           }
           className="object-cover"
         />
-        <span className="absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[0.65rem] font-medium text-white">
-          Illustrative photo
-        </span>
+        {image.illustrative ? (
+          <span className="absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[0.65rem] font-medium text-white">
+            Illustrative photo
+          </span>
+        ) : null}
       </div>
       <div
         className={`flex min-w-0 flex-1 flex-col gap-3 p-4 ${row ? "sm:flex-row sm:justify-between" : ""}`}
@@ -69,6 +74,22 @@ export function ListingCard({
               {listing.location ? ` · ${listing.location.name}` : ""}
             </span>
           </p>
+          {rating ? (
+            <p className="mt-1 text-sm font-medium text-ink" data-testid="listing-rating">
+              <span aria-hidden="true" className="text-accent-strong">
+                ★{" "}
+              </span>
+              {rating}
+            </p>
+          ) : null}
+          {listing.amenities && listing.amenities.length > 0 ? (
+            <p className="mt-1 text-xs text-muted">
+              {listing.amenities
+                .slice(0, 4)
+                .map((a) => a.name)
+                .join(" · ")}
+            </p>
+          ) : null}
           {availability ? (
             <p className="mt-3 rounded-control bg-primary-soft px-3 py-2 text-sm text-primary-dark">
               {availability.minAvailable} available ·{" "}

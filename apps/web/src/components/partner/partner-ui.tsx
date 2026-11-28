@@ -14,6 +14,7 @@ const SECTIONS = [
   { href: "/partner/listings", label: "Listings" },
   { href: "/partner/cancellation-policies", label: "Cancellation policies" },
   { href: "/partner/bookings", label: "Bookings" },
+  { href: "/partner/reviews", label: "Reviews" },
   { href: "/partner/invoices", label: "Invoices" },
   { href: "/partner/payouts", label: "Payouts" },
   { href: "/partner/verification", label: "Verification" },

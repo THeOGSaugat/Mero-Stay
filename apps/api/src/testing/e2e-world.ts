@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { toDbDate, todayInKathmandu } from "../domain/dates.js";
 import { calculateItemCharges, resolveCommissionRateBps, summarizeTrip } from "../domain/money.js";
 import { serviceStartFields } from "../domain/refunds.js";
+import { createPastBooking } from "./past-booking.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
 import type { ProviderDocumentType } from "../generated/prisma/enums.js";
 import { createPrismaClient } from "../lib/prisma.js";
@@ -609,6 +610,78 @@ async function createPhase14World(prisma: PrismaClient, world: World) {
   };
 }
 
+/**
+ * Phase 15 journeys (ADR 0021), per Playwright project: a hotel partner with one approved room, a
+ * customer whose stay there is over (reviewable), and an admin. Logins are per email (rate limits).
+ */
+async function createPhase15World(prisma: PrismaClient, world: World) {
+  const password = randomBytes(18).toString("base64url");
+  const passwordHash = await hashPassword(password);
+  const out: Record<string, Record<string, string>> = {};
+  for (const project of ["desktop", "mobile"]) {
+    const s = randomBytes(4).toString("hex");
+    const owner = await prisma.user.create({
+      data: {
+        email: `p15-partner-${s}@test.local`,
+        fullName: `Lake owner ${project}`,
+        role: "PARTNER",
+        passwordHash,
+      },
+    });
+    const provider = await prisma.provider.create({
+      data: {
+        providerTypeCode: "hotel",
+        ownerUserId: owner.id,
+        legalName: `Phase 15 Lodge ${s}`,
+        displayName: `Phase 15 Lodge ${project} ${s}`,
+        status: "VERIFIED",
+        verifiedAt: new Date(),
+      },
+    });
+    const room = await prisma.listing.create({
+      data: {
+        providerId: provider.id,
+        listingTypeCode: "hotel_room",
+        title: `Reviewed Lake Room ${project} ${s}`,
+        slug: `p15-room-${s}`,
+        basePriceMinor: 300_000n,
+        status: "APPROVED",
+        locationId: world.locations.village.id,
+      },
+    });
+    await prisma.hotelRoomDetail.create({ data: { listingId: room.id, maxAdults: 2 } });
+    const customer = await prisma.user.create({
+      data: {
+        email: `p15-guest-${s}@test.local`,
+        fullName: "Asha Gurung",
+        passwordHash,
+      },
+    });
+    const admin = await prisma.user.create({
+      data: {
+        email: `p15-admin-${s}@test.local`,
+        fullName: `Phase 15 Admin ${project}`,
+        role: "ADMIN",
+        passwordHash,
+      },
+    });
+    const stay = await createPastBooking(prisma, {
+      customerId: customer.id,
+      listing: { ...room, providerId: provider.id },
+      days: 2,
+    });
+    out[project] = {
+      partnerEmail: owner.email!,
+      customerEmail: customer.email!,
+      adminEmail: admin.email!,
+      roomId: room.id,
+      roomTitle: room.title,
+      tripId: stay.tripId,
+    };
+  }
+  return { phase15Password: password, phase15: out };
+}
+
 async function main(): Promise<void> {
   const url = process.env.E2E_DATABASE_URL;
   if (!url) throw new Error("E2E_DATABASE_URL is not set.");
@@ -638,6 +711,7 @@ async function main(): Promise<void> {
     const paymentsWorld = await createPaymentsWorld(prisma);
     const phase12World = await createPhase12World(prisma, world);
     const phase14World = await createPhase14World(prisma, world);
+    const phase15World = await createPhase15World(prisma, world);
     console.log(
       JSON.stringify({
         ...partnerWorld,
@@ -646,6 +720,7 @@ async function main(): Promise<void> {
         ...paymentsWorld,
         ...phase12World,
         ...phase14World,
+        ...phase15World,
         provinceSlug: world.locations.province.slug,
         roomId: world.listings.room.id,
         roomTitle: world.listings.room.title,

@@ -13,6 +13,7 @@ import {
   labelClass,
   StatusPill,
 } from "../ui/primitives";
+import { AdminListingPhotos } from "./reviews-admin-view";
 import { AdminError, useAdminData, useAdminRequest } from "./admin-ui";
 
 /**
@@ -82,6 +83,7 @@ function ReviewCard({ listing, onDecided }: { listing: ReviewListing; onDecided:
       <p className="mt-2 text-sm text-ink" data-testid="review-type-rule">
         {typeRuleText(listing.typeRule)}
       </p>
+      <AdminListingPhotos listingId={listing.id} />
       {problem ? (
         <div className="mt-2">
           <Alert>{problem}</Alert>
