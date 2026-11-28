@@ -151,7 +151,9 @@ ADR: [0021](../architecture/decisions/0021-reviews-amenities-photos.md).
 | E2E (booking mode, disposable database) | **52/52** (46 + 6 new: 3 journeys × desktop and mobile); also **52/52** with 8 workers |
 | `npm audit` | 0 vulnerabilities |
 | Commit 1 on its own (separate worktree: `npm ci`, format, lint, typecheck, unit, integration and E2E on disposable databases) | All pass: API unit 392/392, web unit 118/118, integration 333/333, E2E 46/46 (the new journeys come with commit 2) |
-| CI | Checked on the pushed head (see the final report) |
+| CI, first run on `cc8bac3` (run 46166421543) | **Failed:** `verify` passed; E2E 46 passed, 2 failed, 4 not run. A race in the new test (below), fixed in the following commit |
+| E2E after the fix (local, `CI=1`, no retries) | **52/52** with 1, 2 and 8 workers |
+| CI after the fix | Checked on the pushed head (see the final report) |
 | **Neon integration run** (test branch, committed code `5841344`) | **333/333**, 22 files, on the second attempt (the first was cut by the Mac sleeping). See below |
 
 **Neon end-of-phase run, every attempt:**
@@ -186,7 +188,13 @@ ADR: [0021](../architecture/decisions/0021-reviews-amenities-photos.md).
 - my check for the storage key matched the partner URL's text;
 - an E2E fixture name ("Asha Gurung desktop") showed, correctly, as "Asha D.";
 - on mobile, a reviews check could see React's streaming placeholder; the check is now scoped to
-  the rendered Reviews section.
+  the rendered Reviews section;
+- **CI caught the same race in the rating checks** after the push: Playwright found two
+  `listing-rating` elements, one of them outside the rendered listing. A local probe showed the
+  rating first inside React's hidden streaming container and then, alone, in the visible page, so
+  no duplicate stays on the page. The two rating checks are now scoped to the rendered listing, with
+  the same assertions. I had fixed only the reviews section earlier. No application code changed,
+  so the Neon result (API tests) still applies.
 
 ## Commits
 
@@ -195,7 +203,8 @@ ADR: [0021](../architecture/decisions/0021-reviews-amenities-photos.md).
 | `e89737c` (on `main`) | `docs: mark Phase 14 tagged and start Phase 15` | Bookkeeping before the phase (CI green) |
 | `84eca2b` | `feat(api): verified reviews, amenity checklists and listing photos` | Migration, schema, domain rules, image checks, services and routes, unit and integration tests, fixtures (30 files) |
 | `5841344` | `feat(web): reviews, amenity filters and real listing photos` | Cards, listing page, search filters, review form, partner and admin screens, web unit tests, E2E journeys and their world (24 files) |
-| (this commit) | `docs: record Phase 15 reviews, amenities, photos, ADR 0021 and Neon verification` | ADR 0021, API/data-model/frontend docs, gaps, roadmap, CLAUDE.md, README, `.env.example`, this report |
+| `cc8bac3` | `docs: record Phase 15 reviews, amenities, photos, ADR 0021 and Neon verification` | ADR 0021, API/data-model/frontend docs, gaps, roadmap, CLAUDE.md, README, `.env.example`, this report |
+| (this commit) | `test(e2e): scope listing rating checks to the rendered listing` | The CI race fix and this report update |
 
 ## Security and constraints checklist
 

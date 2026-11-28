@@ -56,6 +56,9 @@ function png(): Buffer {
   ]);
 }
 
+/** The rendered listing: a role query skips React's hidden streaming container. */
+const listingArticle = (page: Page) => page.getByRole("article");
+
 /** The rendered Reviews section (not a streaming placeholder React swaps in a moment later). */
 const reviewsRegion = (page: Page) => page.getByRole("region", { name: "Reviews" });
 
@@ -105,7 +108,9 @@ test.describe("Phase 15: reviews and listing photos", () => {
     await expect(item.getByTestId("item-review")).toContainText("4 out of 5");
 
     await customer.goto(`/listings/${p.roomId}`);
-    await expect(customer.getByTestId("listing-rating")).toContainText("4.0 out of 5 · 1 review");
+    await expect(listingArticle(customer).getByTestId("listing-rating")).toContainText(
+      "4.0 out of 5 · 1 review",
+    );
     const review = reviewsRegion(customer).getByTestId("listing-review");
     await expect(review).toContainText("Quiet room by the lake");
     await expect(review).toContainText("Asha G.");
@@ -145,6 +150,6 @@ test.describe("Phase 15: reviews and listing photos", () => {
     await expect(reviewsRegion(customer).getByTestId("listing-reviews-summary")).toContainText(
       "No reviews yet",
     );
-    await expect(customer.getByTestId("listing-rating")).toHaveCount(0);
+    await expect(listingArticle(customer).getByTestId("listing-rating")).toHaveCount(0);
   });
 });
