@@ -24,6 +24,14 @@ export const searchListingsQuerySchema = z
     minPrice: minorAmountInputSchema.optional(),
     maxPrice: minorAmountInputSchema.optional(),
     currency: currencyCodeSchema.optional(),
+    /** Comma-separated amenity codes (from GET /amenities); every one must be offered (ADR 0021). */
+    amenities: z
+      .string()
+      .regex(/^[a-z][a-z0-9_]{1,40}(,[a-z][a-z0-9_]{1,40}){0,9}$/, {
+        error: "must be up to 10 comma-separated amenity codes",
+      })
+      .transform((v) => [...new Set(v.split(","))])
+      .optional(),
     sort: z.enum(LISTING_SORTS).default("price_asc"),
     page: z.coerce.number().int().min(1).max(10_000).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(20),

@@ -52,6 +52,40 @@ export interface ListingSummary extends CurrencyInfo {
     minAvailable: number;
     estimatedSubtotalMinor: string;
   } | null;
+  /** Phase 15 (ADR 0021): the primary photo (null = show an illustrative image). */
+  photo?: ListingPhoto | null;
+  rating?: RatingSummary;
+  amenities?: Amenity[];
+}
+
+/** A real listing photo, served by the API (never a storage URL). */
+export interface ListingPhoto {
+  id: string;
+  url: string;
+  position: number;
+}
+
+/** From PUBLISHED reviews; `average` is "4.5" (one decimal) or null when there are none. */
+export interface RatingSummary {
+  count: number;
+  average: string | null;
+}
+
+export interface Amenity {
+  code: string;
+  name: string;
+}
+
+export interface PublicReview {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string | null;
+  /** First name and last initial only. */
+  reviewer: string;
+  stayedOn: string;
+  photo: { id: string; url: string; status?: string } | null;
+  createdAt: string;
 }
 
 export interface Pagination {
@@ -92,6 +126,9 @@ export interface ListingDetail extends CurrencyInfo {
     basePriceMinor: string;
   })[];
   calendar: (CurrencyInfo & { from: string; to: string; slots: CalendarSlot[] }) | null;
+  photos?: ListingPhoto[];
+  rating?: RatingSummary;
+  amenities?: Amenity[];
 }
 
 export type PaymentMethod = "online" | "pay_at_property";

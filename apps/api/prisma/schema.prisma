@@ -90,6 +90,10 @@ model User {
   refundsRejected         RefundRequest[]                      @relation("RefundRejectedBy")
   clawbacksCreated        ProviderClawback[]                   @relation("ClawbackCreatedBy")
   settlementResolutions   SettlementReconciliationResolution[] @relation("SettlementResolvedBy")
+  photosUploaded          ListingPhoto[]                       @relation("ListingPhotoUploadedBy")
+  photosRemoved           ListingPhoto[]                       @relation("ListingPhotoRemovedBy")
+  reviewsHidden           Review[]                             @relation("ReviewHiddenBy")
+  reviewPhotosDecided     ReviewPhoto[]                        @relation("ReviewPhotoDecidedBy")
 
   @@map("users")
 }
@@ -362,6 +366,7 @@ model ListingType {
 
   listings      Listing[]
   providerTypes ProviderTypeListingType[]
+  amenities     ListingTypeAmenity[]
 
   @@map("listing_types")
 }
@@ -431,6 +436,8 @@ model Listing {
   inventorySlots InventorySlot[]
   bookingItems   BookingItem[]
   reviews        Review[]
+  amenities      ListingAmenity[]
+  photos         ListingPhoto[]
 
   @@unique([providerId, externalId])
   @@index([providerId])
@@ -1254,7 +1261,8 @@ enum ReviewStatus {
   @@map("review_status")
 }
 
-/// One review per COMPLETED booking item (verified stays/trips only; enforced by the review service).
+/// One review per booking item, by its trip's customer once the service is over in Nepal time
+/// (verified; enforced by the review service and reviews_guard, ADR 0021). Auto-published.
 model Review {
   id                String       @id @default(uuid()) @db.Uuid
   bookingItemId     String       @unique @map("booking_item_id") @db.Uuid
@@ -1267,17 +1275,123 @@ model Review {
   status            ReviewStatus @default(PUBLISHED)
   providerReply     String?      @map("provider_reply")
   providerRepliedAt DateTime?    @map("provider_replied_at") @db.Timestamptz(3)
+  /// Set when an admin hid the review (Phase 15, ADR 0021); HIDDEN is final (database guard).
+  hiddenAt          DateTime?    @map("hidden_at") @db.Timestamptz(3)
+  hiddenById        String?      @map("hidden_by_id") @db.Uuid
+  hiddenReason      String?      @map("hidden_reason")
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  bookingItem BookingItem @relation(fields: [bookingItemId], references: [id])
-  author      User        @relation(fields: [authorId], references: [id])
-  listing     Listing     @relation(fields: [listingId], references: [id])
-  provider    Provider    @relation(fields: [providerId], references: [id])
+  bookingItem BookingItem  @relation(fields: [bookingItemId], references: [id])
+  author      User         @relation(fields: [authorId], references: [id])
+  listing     Listing      @relation(fields: [listingId], references: [id])
+  provider    Provider     @relation(fields: [providerId], references: [id])
+  hiddenBy    User?        @relation("ReviewHiddenBy", fields: [hiddenById], references: [id], onDelete: Restrict)
+  photo       ReviewPhoto?
 
   @@index([listingId, status])
   @@index([providerId])
   @@map("reviews")
+}
+
+/// Optional photo of a review (Phase 15): private to the author and admins until an admin approves it.
+enum ReviewPhotoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("review_photo_status")
+}
+
+model ReviewPhoto {
+  id           String            @id @default(uuid()) @db.Uuid
+  reviewId     String            @unique @map("review_id") @db.Uuid
+  /// Server-generated; never sent to clients.
+  storageKey   String            @unique @map("storage_key")
+  mimeType     String            @map("mime_type")
+  sizeBytes    Int               @map("size_bytes")
+  status       ReviewPhotoStatus @default(PENDING)
+  decidedAt    DateTime?         @map("decided_at") @db.Timestamptz(3)
+  decidedById  String?           @map("decided_by_id") @db.Uuid
+  decisionNote String?           @map("decision_note")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  review    Review @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  decidedBy User?  @relation("ReviewPhotoDecidedBy", fields: [decidedById], references: [id])
+
+  @@index([status])
+  @@map("review_photos")
+}
+
+/// Amenities: a fixed checklist per listing type, seeded by migration (Phase 15, ADR 0021).
+model Amenity {
+  code      String  @id
+  name      String
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  listingTypes ListingTypeAmenity[]
+  listings     ListingAmenity[]
+
+  @@map("amenities")
+}
+
+model ListingTypeAmenity {
+  listingTypeCode String @map("listing_type_code")
+  amenityCode     String @map("amenity_code")
+
+  listingType ListingType @relation(fields: [listingTypeCode], references: [code], onDelete: Cascade)
+  amenity     Amenity     @relation(fields: [amenityCode], references: [code], onDelete: Cascade)
+
+  @@id([listingTypeCode, amenityCode])
+  @@map("listing_type_amenities")
+}
+
+/// What a listing offers (database guard: only amenities mapped to its type and active).
+model ListingAmenity {
+  listingId   String @map("listing_id") @db.Uuid
+  amenityCode String @map("amenity_code")
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityCode], references: [code], onDelete: Restrict)
+
+  @@id([listingId, amenityCode])
+  @@index([amenityCode])
+  @@map("listing_amenities")
+}
+
+enum PhotoStatus {
+  ACTIVE
+  REMOVED
+
+  @@map("photo_status")
+}
+
+/// A partner's listing photo (Phase 15): public while its listing is public, through the API.
+model ListingPhoto {
+  id            String      @id @default(uuid()) @db.Uuid
+  listingId     String      @map("listing_id") @db.Uuid
+  /// Server-generated; never sent to clients.
+  storageKey    String      @unique @map("storage_key")
+  mimeType      String      @map("mime_type")
+  sizeBytes     Int         @map("size_bytes")
+  /// Gallery order; 0 is the primary photo (unique among active photos of a listing).
+  position      Int
+  status        PhotoStatus @default(ACTIVE)
+  uploadedById  String?     @map("uploaded_by_id") @db.Uuid
+  removedAt     DateTime?   @map("removed_at") @db.Timestamptz(3)
+  removedById   String?     @map("removed_by_id") @db.Uuid
+  removalReason String?     @map("removal_reason")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  listing    Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  uploadedBy User?   @relation("ListingPhotoUploadedBy", fields: [uploadedById], references: [id])
+  removedBy  User?   @relation("ListingPhotoRemovedBy", fields: [removedById], references: [id])
+
+  @@unique([listingId, position], map: "listing_photos_one_per_position", where: raw("status = 'ACTIVE'"))
+  @@index([listingId])
+  @@map("listing_photos")
 }
 
 enum NotificationChannel {

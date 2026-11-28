@@ -222,7 +222,15 @@ describe("other integrity rules", () => {
   });
 
   it("limits review ratings to 1–5", async () => {
-    const item = await prisma.bookingItem.create({ data: itemData(hotelStay) });
+    // A stay that is over (since Phase 15 the database also checks review eligibility first).
+    const item = await prisma.bookingItem.create({
+      data: itemData(hotelStay, {
+        status: "CONFIRMED",
+        startDate: day("2026-10-01"),
+        endDate: day("2026-10-03"),
+        ...serviceStartFields("2026-10-01", "14:00"),
+      }),
+    });
     await expect(
       prisma.review.create({
         data: { bookingItemId: item.id, authorId: customerId, listingId, providerId, rating: 6 },

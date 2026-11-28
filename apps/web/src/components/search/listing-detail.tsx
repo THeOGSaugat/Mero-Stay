@@ -1,3 +1,5 @@
+import { ratingLabel } from "@/lib/listing-media";
+import { ListingReviews } from "./listing-reviews";
 import { CancellationTerms } from "@/components/ui/cancellation-terms";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +10,7 @@ import { calendarWindow } from "@/lib/search";
 import { serverApi } from "@/lib/server-api";
 import { detailValueText, formatServiceDate, humanizeKey } from "@/lib/trip-display";
 import { AddToTrip } from "../trip/add-to-trip";
-import { IconPin } from "../ui/icons";
+import { IconCheck, IconPin } from "../ui/icons";
 import { Alert } from "../ui/primitives";
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -77,22 +79,62 @@ export async function ListingDetail({
     imageAlt: "Illustrative photo: the Himalaya above a Nepali temple",
   };
   const bookable = listing.listingType.isBookable;
+  // Real photos first (Phase 15); without any, the illustrative banner above.
+  const photos = listing.photos ?? [];
+  const primary = photos[0];
+  const rating = ratingLabel(listing.rating);
+  const reviewsPage = Math.max(1, Number.parseInt(first(rawParams.reviewsPage) ?? "1", 10) || 1);
 
   return (
     <article>
       <div className="relative aspect-[16/7] overflow-hidden rounded-card bg-surface shadow-card sm:aspect-[16/5]">
-        <Image
-          src={banner.image}
-          alt={banner.imageAlt}
-          fill
-          preload
-          sizes="(min-width: 1152px) 72rem, 100vw"
-          className="object-cover object-[60%_35%]"
-        />
-        <span className="absolute bottom-3 left-3 rounded bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
-          Illustrative photo
-        </span>
+        {primary ? (
+          <Image
+            src={primary.url}
+            alt={`Photo of ${listing.title}`}
+            fill
+            preload
+            unoptimized
+            sizes="(min-width: 1152px) 72rem, 100vw"
+            className="object-cover"
+          />
+        ) : (
+          <>
+            <Image
+              src={banner.image}
+              alt={banner.imageAlt}
+              fill
+              preload
+              sizes="(min-width: 1152px) 72rem, 100vw"
+              className="object-cover object-[60%_35%]"
+            />
+            <span className="absolute bottom-3 left-3 rounded bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+              Illustrative photo
+            </span>
+          </>
+        )}
       </div>
+      {photos.length > 1 ? (
+        <ul
+          aria-label="More photos"
+          className="mt-3 flex gap-2 overflow-x-auto pb-1"
+          data-testid="listing-gallery"
+        >
+          {photos.slice(1).map((photo, i) => (
+            <li key={photo.id} className="shrink-0">
+              <a href={photo.url} className="block focus-visible:outline-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- partner photo served as stored */}
+                <img
+                  src={photo.url}
+                  alt={`Photo ${i + 2} of ${listing.title}`}
+                  loading="lazy"
+                  className="h-20 w-32 rounded-control border border-line object-cover"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
         <header className="lg:col-start-1">
@@ -115,6 +157,16 @@ export async function ListingDetail({
             {listing.provider.name}
             {listing.location ? ` · ${listing.location.name}` : ""}
           </p>
+          {rating ? (
+            <p className="mt-2 font-medium text-ink" data-testid="listing-rating">
+              <span aria-hidden="true" className="text-accent-strong">
+                ★{" "}
+              </span>
+              <a href="#reviews" className="underline">
+                {rating}
+              </a>
+            </p>
+          ) : null}
           {listing.description ? <p className="mt-4 text-ink">{listing.description}</p> : null}
         </header>
 
@@ -156,6 +208,27 @@ export async function ListingDetail({
         ) : null}
 
         <div className="space-y-6 lg:col-start-1">
+          {listing.amenities && listing.amenities.length > 0 ? (
+            <section aria-labelledby="amenities-heading">
+              <h2
+                id="amenities-heading"
+                className="font-display text-xl font-semibold text-primary"
+              >
+                Amenities
+              </h2>
+              <ul
+                className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"
+                data-testid="listing-amenities"
+              >
+                {listing.amenities.map((amenity) => (
+                  <li key={amenity.code} className="flex items-center gap-2 text-ink">
+                    <IconCheck className="size-4 shrink-0 text-primary" />
+                    {amenity.name}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <DetailList title="Details" values={listing.details} />
           <DetailList title="More information" values={listing.attributes} />
 
@@ -232,6 +305,7 @@ export async function ListingDetail({
           ) : null}
 
           <CancellationTerms terms={listing.cancellationPolicy} context="listing" />
+          <ListingReviews listingId={listing.id} page={reviewsPage} />
         </div>
       </div>
     </article>

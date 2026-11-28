@@ -35,3 +35,17 @@ export function documentStorageKey(providerId: string, documentId: string): stri
   assertStorageKey(key);
   return key;
 }
+
+/** `listing-photos/<listingId>/<photoId>/<random>` (Phase 15): never from the file name. */
+export function listingPhotoStorageKey(listingId: string, photoId: string): string {
+  const key = `listing-photos/${listingId}/${photoId}/${randomBytes(16).toString("hex")}`;
+  assertStorageKey(key);
+  return key;
+}
+
+/** `review-photos/<reviewId>/<photoId>/<random>` (Phase 15). */
+export function reviewPhotoStorageKey(reviewId: string, photoId: string): string {
+  const key = `review-photos/${reviewId}/${photoId}/${randomBytes(16).toString("hex")}`;
+  assertStorageKey(key);
+  return key;
+}

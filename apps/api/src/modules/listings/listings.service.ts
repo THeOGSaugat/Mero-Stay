@@ -1,3 +1,6 @@
+import { amenitiesForListings, amenitiesWhere } from "../amenities/amenities.service.js";
+import { galleryOf, primaryPhotos } from "../photos/listing-photos.service.js";
+import { ratingsForListings } from "../reviews/reviews.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import {
   InvalidDateRangeError,
@@ -75,6 +78,19 @@ export async function searchListingsService(db: Db, query: SearchListingsQuery, 
   }
 
   if (query.currency) and.push({ currency: query.currency });
+  if (query.amenities) {
+    const known = await db.amenity.findMany({
+      where: { code: { in: query.amenities }, isActive: true },
+      select: { code: true },
+    });
+    const unknown = query.amenities.filter((code) => !known.some((k) => k.code === code));
+    if (unknown.length > 0) {
+      throw new AppError(422, "UNKNOWN_AMENITY", `Unknown amenity: ${unknown.join(", ")}`, {
+        codes: unknown,
+      });
+    }
+    and.push(...amenitiesWhere(query.amenities));
+  }
   if (query.minPrice !== undefined) and.push({ basePriceMinor: { gte: query.minPrice } });
   if (query.maxPrice !== undefined) and.push({ basePriceMinor: { lte: query.maxPrice } });
 
@@ -130,9 +146,22 @@ export async function searchListingsService(db: Db, query: SearchListingsQuery, 
     }
   }
 
+  // Real photos, ratings and amenities (Phase 15), loaded for the page in three queries.
+  const [photos, ratings, amenities] = await Promise.all([
+    primaryPhotos(db, items),
+    ratingsForListings(
+      db,
+      items.map((item) => item.id),
+    ),
+    amenitiesForListings(db, items),
+  ]);
+
   return {
     items,
     availability,
+    photos,
+    ratings,
+    amenities,
     page: query.page,
     pageSize: query.pageSize,
     total,
@@ -161,8 +190,19 @@ export async function getListingDetailService(
   });
   const slots = listingType.isBookable ? await findSlotsBetween(db, listing.id, from, to) : [];
 
+  const [gallery, parentPhotos, ratings, amenities] = await Promise.all([
+    galleryOf(db, listing.id),
+    listing.parentId ? galleryOf(db, listing.parentId) : Promise.resolve([]),
+    ratingsForListings(db, [listing.id]),
+    amenitiesForListings(db, [listing]),
+  ]);
+
   return {
     listing,
+    // A room without photos of its own shows its hotel's.
+    photos: gallery.length > 0 ? gallery : parentPhotos,
+    rating: ratings.get(listing.id)!,
+    amenities: amenities.get(listing.id) ?? [],
     isBookable: listingType.isBookable,
     calendar: {
       from,

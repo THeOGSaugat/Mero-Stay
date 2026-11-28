@@ -1,3 +1,23 @@
+import { z } from "zod";
+import { pageInfo } from "../../lib/pagination.js";
+import { sendPhoto } from "../photos/photo-file.js";
+import {
+  removePhotoSchema,
+  serializePhoto,
+  type ListingPhotosService,
+} from "../photos/listing-photos.service.js";
+import {
+  serializeAdminReview,
+  serializeReviewsPage,
+  serializeReviewPhoto,
+} from "../reviews/reviews.serializers.js";
+import {
+  adminReviewsQuerySchema,
+  hideReviewSchema,
+  rejectPhotoSchema,
+  reviewPhotosQuerySchema,
+  type ReviewsService,
+} from "../reviews/reviews.service.js";
 import {
   resolveSettlementSchema,
   serializeSettlementEntry,
@@ -103,6 +123,8 @@ export interface AdminRouterDeps {
   adminAccounts: AdminAccountsService;
   moderation: ModerationService;
   settlement: SettlementReconciliationService;
+  reviews: ReviewsService;
+  photos: ListingPhotosService;
 }
 
 /**
@@ -127,6 +149,8 @@ export function createAdminRouter({
   adminAccounts,
   moderation,
   settlement,
+  reviews,
+  photos,
 }: AdminRouterDeps): Router {
   const router = Router();
   router.use(
@@ -283,6 +307,58 @@ export function createAdminRouter({
     const input = resolveSettlementSchema.parse(req.body ?? {});
     const result = await settlement.resolve(auditContextOf(req), itemId, input);
     res.json({ data: serializeSettlementEntry(result.entry), changed: result.changed });
+  });
+
+  // ------------------------------------------------------------------ reviews and photos (Phase 15)
+  router.get("/admin/reviews", async (req, res) => {
+    const query = adminReviewsQuerySchema.parse(req.query);
+    const { rows, total } = await reviews.listForAdmin(query);
+    res.json(serializeReviewsPage(rows, total, query, serializeAdminReview));
+  });
+  router.post("/admin/reviews/:id/hide", async (req, res) => {
+    const { id } = idParamsSchema.parse(req.params);
+    const { reason } = hideReviewSchema.parse(req.body ?? {});
+    const { review, changed } = await reviews.hide(auditContextOf(req), id, reason);
+    res.json({ data: serializeAdminReview(review), changed });
+  });
+  router.get("/admin/review-photos", async (req, res) => {
+    const query = reviewPhotosQuerySchema.parse(req.query);
+    const { rows, total } = await reviews.listPhotos(query);
+    res.json({ data: rows.map(serializeReviewPhoto), page: pageInfo(query, total) });
+  });
+  router.post("/admin/review-photos/:id/approve", async (req, res) => {
+    const { id } = idParamsSchema.parse(req.params);
+    z.object({})
+      .strict()
+      .parse(req.body ?? {});
+    const { photo, changed } = await reviews.decidePhoto(auditContextOf(req), id, "APPROVED");
+    res.json({ data: serializeReviewPhoto(photo), changed });
+  });
+  router.post("/admin/review-photos/:id/reject", async (req, res) => {
+    const { id } = idParamsSchema.parse(req.params);
+    const { note } = rejectPhotoSchema.parse(req.body ?? {});
+    const { photo, changed } = await reviews.decidePhoto(auditContextOf(req), id, "REJECTED", note);
+    res.json({ data: serializeReviewPhoto(photo), changed });
+  });
+  const adminPhotoUrl = (id: string) => `/api/v1/admin/listing-photos/${id}/file`;
+  router.get("/admin/listings/:id/photos", async (req, res) => {
+    const { id } = idParamsSchema.parse(req.params);
+    res.json({
+      data: (await photos.adminGallery(id)).map((p) => serializePhoto(p, adminPhotoUrl)),
+    });
+  });
+  router.get("/admin/listing-photos/:id/file", async (req, res) => {
+    const { id } = idParamsSchema.parse(req.params);
+    const { photo, body } = await photos.readPrivate(id);
+    sendPhoto(res, photo, body, "private");
+  });
+  router.post("/admin/listing-photos/:id/remove", async (req, res) => {
+    const { id } = idParamsSchema.parse(req.params);
+    const { reason } = removePhotoSchema.parse(req.body ?? {});
+    const result = await photos.remove(auditContextOf(req), id, { reason });
+    if (!result.objectRemoved)
+      req.log.warn({ photoId: id }, "Removed photo's stored object could not be deleted");
+    res.json({ data: { id, status: "REMOVED" }, changed: result.changed });
   });
 
   // ------------------------------------------------------------------ audit log

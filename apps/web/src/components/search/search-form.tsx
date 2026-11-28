@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { ListingType } from "@/lib/api-types";
+import type { Amenity, ListingType } from "@/lib/api-types";
 import { resolveCategories, type CategoryId } from "@/lib/categories";
 import type { SearchFilters } from "@/lib/search";
-import { selectableListingTypes } from "@/lib/search";
+import { selectableListingTypes, selectedAmenities } from "@/lib/search";
 import {
   IconBed,
   IconBus,
@@ -184,7 +184,15 @@ export function SearchForm({
  * which it carries as hidden fields. Only filters the API supports (owner decision: no
  * amenity or rating filters until the data exists).
  */
-export function ResultFilters({ filters }: { filters: SearchFilters }) {
+export function ResultFilters({
+  filters,
+  amenities = [],
+}: {
+  filters: SearchFilters;
+  /** The current listing type's checklist, from the API (empty without a type). */
+  amenities?: readonly Amenity[];
+}) {
+  const ticked = new Set(selectedAmenities(filters));
   const input =
     "mt-1 block min-h-11 w-full rounded-control border border-line bg-white px-3 py-2 text-sm text-ink focus:border-primary";
   return (
@@ -212,6 +220,28 @@ export function ResultFilters({ filters }: { filters: SearchFilters }) {
           </label>
         </div>
       </fieldset>
+      {amenities.length > 0 ? (
+        <fieldset>
+          <legend className="text-sm font-semibold text-primary">Amenities</legend>
+          <div className="mt-2 grid gap-1">
+            {amenities.map((amenity) => (
+              <label
+                key={amenity.code}
+                className="flex min-h-9 items-center gap-2 text-sm text-ink"
+              >
+                <input
+                  type="checkbox"
+                  name="amenity"
+                  value={amenity.code}
+                  defaultChecked={ticked.has(amenity.code)}
+                  className="size-4 accent-primary"
+                />
+                {amenity.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
       <label className="block text-sm font-semibold text-primary">
         Sort by
         <select name="sort" defaultValue={filters.sort ?? ""} className={input}>

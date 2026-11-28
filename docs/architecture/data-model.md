@@ -71,13 +71,16 @@ Listing types in the MVP:
 | `provider_clawback_recoveries` | A deduction from one batch towards one clawback (Phase 14) | clawback, payout (created while it is scheduled), amount; counts while the batch is SCHEDULED or PAID; Σ ≤ clawback (trigger); append-only |
 | `settlement_reconciliation_resolutions` | How an admin handled a pay-at-property settlement mismatch (Phase 14, gap 36) | booking item, kind (`UNSETTLED_AFTER_SERVICE`, `SETTLED_NOT_INVOICED`, `SETTLED_BEFORE_SERVICE`), note, who/when; one per item and kind; append-only |
 | `activity_details` | An activity's start time (Phase 14, ADR 0020) | `listing_id`, `start_time` ("HH:MM", Nepal time); `guide_service_details` and `tour_details` gained `start_time` too |
+| `amenities`, `listing_type_amenities`, `listing_amenities` | A fixed amenity checklist per listing type (Phase 15, ADR 0021) | code, name, order, active; type → amenity mapping (seeded by migration); a listing's ticks (trigger: only its type's active amenities). A room shows and matches its hotel's too |
+| `listing_photos` | A partner's listing photo (Phase 15) | listing, server-generated storage key (never sent), type (JPEG/PNG/WebP), size ≤ 5 MB, `position` (0 = primary; unique among active), ACTIVE \| REMOVED tombstone with who/why; file immutable (trigger) |
+| `review_photos` | One optional photo of a review (Phase 15) | review (unique), storage key, type, size, PENDING → APPROVED \| REJECTED (final), who/when/note |
 | `provider_invoice_adjustments` | Commission no longer owed on an ISSUED invoice because its item was voided (Phase 12) | invoice, booking item (unique), amount = the item's commission, reason; append-only; owed = invoice amount − adjustments |
 | `admin_setup_tokens` | One-time admin setup links (Phase 12) | user, SHA-256 of the token, `expires_at` (24 h), `used_at` |
 | `payment_gateway_checks` | When a closed eSewa/Khalti payment is asked again (Phase 12, gap 33) | payment, checks done, last result, `next_check_at` (NULL = done) |
 | `provider_invoices` | Commission owed for pay-at-property items, one per trip and provider (ADR 0007) | number, provider, `trip_id`, amount = Σ linked items' commission (checked at issue), status DRAFT → ISSUED → PAID / VOID |
 | `audit_log` | Append-only record of admin writes and sensitive partner writes (ADR 0008) | actor user + role, `action`, `entity_type`/`entity_id`, `before`/`after` (no secrets: CHECK), `ip`, `request_id`; UPDATE/DELETE refused by a trigger |
 | `idempotency_keys` | Remembered `Idempotency-Key`s so a retried write returns the first result (ADR 0008) | user, key (unique per user), scope, request fingerprint, resource id, status |
-| `reviews` | One review per completed booking item (shape) | `booking_item_id` (unique), `rating` 1–5, provider reply |
+| `reviews` | One verified review per booking item (Phase 15, ADR 0021) | `booking_item_id` (unique), author = the trip's customer, `rating` 1–5, title ≤ 120, body ≤ 2000 (immutable), PUBLISHED \| HIDDEN (final) with who/when/why; eligibility re-checked by a trigger (the service over in Nepal time, not cancelled or voided). The listing's rating is computed from PUBLISHED reviews when read. `provider_reply` unused |
 | `notifications` | SMS/email records (shape) | `channel`, `provider` (text), recipient, template, status |
 
 ### Booking item money (all enforced by CHECK constraints)

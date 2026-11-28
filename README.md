@@ -90,6 +90,9 @@ Full guide, including troubleshooting: [docs/development/local-setup.md](docs/de
   then Record as paid with the bank's reference. The hold-release job also re-checks closed
   eSewa/Khalti payments, so it must keep running. Scheduling deducts clawbacks of voided paid-out
   bookings from the provider's batch (ADR 0020).
+- **Listing and review photos** (ADR 0021) use the same storage as verification documents
+  (`STORAGE_DRIVER`, private bucket): the API serves listing photos publicly only while their
+  listing is public, and review photos once an admin approves them. No CDN or resizing yet (gap 42).
 - **Refunds** (ADR 0020): Refund requests → Approve → Refund through Khalti (its refund API, the
   same secret key), or for eSewa start a manual refund, refund in the eSewa merchant portal and
   record its reference. Confirm Khalti's refund amounts in the sandbox before going live (launch

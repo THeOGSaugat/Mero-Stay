@@ -35,6 +35,10 @@ import { createRefundsService } from "./modules/refunds/refunds.service.js";
 import { createAdminAccountsService } from "./modules/admin-accounts/admin-accounts.service.js";
 import { createAdminSetupRouter } from "./modules/admin-accounts/admin-setup.routes.js";
 import { createModerationService } from "./modules/moderation/moderation.service.js";
+import { createAmenitiesService } from "./modules/amenities/amenities.service.js";
+import { createListingPhotosService } from "./modules/photos/listing-photos.service.js";
+import { createMediaRouter } from "./modules/reviews/media.routes.js";
+import { createReviewsService } from "./modules/reviews/reviews.service.js";
 import { createSettlementReconciliationService } from "./modules/finance/settlement-reconciliation.service.js";
 import { createPayoutsService } from "./modules/payouts/payouts.service.js";
 
@@ -147,6 +151,26 @@ export function createApp(deps: AppDependencies): Express {
     const policiesService = createCancellationPoliciesService({ prisma: deps.prisma });
     const financeService = createFinanceService({ prisma: deps.prisma });
     const payoutsService = createPayoutsService({ prisma: deps.prisma, now });
+    // Phase 15 (ADR 0021): reviews, listing photos and amenities, on the same storage.
+    const reviewsService = createReviewsService({
+      prisma: deps.prisma,
+      now,
+      ...(deps.storage ? { storage: deps.storage } : {}),
+    });
+    const photosService = createListingPhotosService({
+      prisma: deps.prisma,
+      now,
+      ...(deps.storage ? { storage: deps.storage } : {}),
+    });
+    v1.use(
+      createMediaRouter({
+        prisma: deps.prisma,
+        now,
+        auth: authMiddleware,
+        reviews: reviewsService,
+        photos: photosService,
+      }),
+    );
     const adminAccountsService = createAdminAccountsService({ prisma: deps.prisma, now });
     // Invited admins set their password with a one-time link (no session).
     v1.use(createAdminSetupRouter({ service: adminAccountsService }));
@@ -162,6 +186,9 @@ export function createApp(deps: AppDependencies): Express {
         finance: financeService,
         policies: policiesService,
         payouts: payoutsService,
+        photos: photosService,
+        amenities: createAmenitiesService({ prisma: deps.prisma }),
+        reviews: reviewsService,
       }),
     );
     // MeroStay staff only: role ADMIN on the session user; writes audited.
@@ -183,6 +210,8 @@ export function createApp(deps: AppDependencies): Express {
         adminAccounts: adminAccountsService,
         moderation: createModerationService({ prisma: deps.prisma, now }),
         settlement: createSettlementReconciliationService({ prisma: deps.prisma, now }),
+        reviews: reviewsService,
+        photos: photosService,
       }),
     );
     app.use("/api/v1", v1);

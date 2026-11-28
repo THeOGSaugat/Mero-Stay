@@ -12,6 +12,8 @@ import { Alert, buttonSecondary, StatusPill, statusTone } from "../ui/primitives
 import { tripStep } from "@/lib/trip-steps";
 import { CancelItem, CancelledNote } from "./cancel-item";
 import { PayOnline } from "./pay-online";
+import { ReviewItem } from "./review-item";
+import type { ReviewState } from "@/lib/reviews-display";
 import { TripSteps } from "./trip-steps";
 import { TripView } from "./trip-view";
 
@@ -103,6 +105,19 @@ export function TripDetail() {
   const confirmed = useSearchParams().get("confirmed") === "1";
   const [trip, setTrip] = useState<Trip | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reviewStates, setReviewStates] = useState<Map<string, ReviewState>>(new Map());
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest<{ data: ReviewState[] }>(`/trips/${encodeURIComponent(params.id)}/reviews`)
+      .then((body) => {
+        if (!cancelled) setReviewStates(new Map(body.data.map((s) => [s.itemId, s])));
+      })
+      .catch(() => undefined); // reviews are optional on this page
+    return () => {
+      cancelled = true;
+    };
+  }, [params.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,13 +154,17 @@ export function TripDetail() {
       {confirmed ? <Alert tone="success">{confirmOutcome(trip)}</Alert> : null}
       <TripView
         trip={trip}
-        itemActions={(item) =>
-          item.cancellation ? (
+        itemActions={(item) => {
+          const reviewState = reviewStates.get(item.id);
+          if (reviewState && (reviewState.reviewable || reviewState.review)) {
+            return <ReviewItem tripId={trip.id} item={item} state={reviewState} />;
+          }
+          return item.cancellation ? (
             <CancelledNote item={item} />
           ) : item.status === "CONFIRMED" ? (
             <CancelItem trip={trip} item={item} onCancelled={setTrip} />
-          ) : null
-        }
+          ) : null;
+        }}
       />
       {canPayOnline(trip) ? <PayOnline trip={trip} /> : null}
     </div>

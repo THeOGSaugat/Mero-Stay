@@ -1080,6 +1080,69 @@ Audit actions added: `payout.generate.create|add`, `payout.schedule`, `payout.ma
 `refund_request.approve|reject|execute|execute.unknown|complete.api|complete.manual|complete.check|fail`,
 `settlement_reconciliation.resolve`.
 
+## Reviews, amenities and listing photos (Phase 15, ADR 0021)
+
+**Listing responses** gain:
+- search cards: `photo: { id, url, position } | null` (the primary photo, a room falling back to
+  its hotel's), `rating: { count, average }` (`average` like `"4.5"`, null without reviews) and
+  `amenities: [{ code, name }]` (a room's include its hotel's);
+- the listing page: `photos: [...]` (gallery order), `rating` and `amenities`.
+
+`photo.url` is `/api/v1/listing-photos/:id`, never a storage URL.
+
+**Public endpoints** (no session):
+- `GET /amenities?listingType=` → `[{ code, name, listingTypes }]`: the data-driven checklist.
+- `GET /listings?amenities=wifi,parking` (up to 10): listings offering every one, themselves or
+  through their parent. Unknown code: `422 UNKNOWN_AMENITY`.
+- `GET /listings/:id/reviews?page=&pageSize=` →
+  `{ data: [{ id, rating, title, body, reviewer: "Sita R.", stayedOn, photo, createdAt }], page,
+  rating }`. Published reviews only, newest first; `photo` only once approved.
+- `GET /listing-photos/:id` → the image while its listing is public (`Cache-Control: public,
+  max-age=300`, `X-Content-Type-Options: nosniff`, sandbox CSP); otherwise `404 PHOTO_NOT_FOUND`.
+- `GET /review-photos/:id` → public once APPROVED (and the review published, the listing public).
+  The author's session and admins can open it in any state (`private, no-store`).
+
+**Customers** (session; CSRF on writes):
+- `GET /trips/:id/reviews` → `[{ itemId, reviewable, review: { id, rating, status } | null }]`.
+- `POST /trips/:id/items/:itemId/review {rating 1–5, title? ≤ 120, body? ≤ 2000}` → `201` (own
+  view).
+  - Refusals (409): `REVIEW_ALREADY_REVIEWED`, `REVIEW_NOT_REVIEWABLE_STATUS` (cancelled, voided,
+    unpaid), `REVIEW_SERVICE_NOT_OVER` (before the day after the last service date, Nepal time).
+  - Another customer's trip: `404 TRIP_NOT_FOUND`. The database re-checks
+    (`reviews_eligible_chk` → `409 REVIEW_NOT_ALLOWED`).
+- `PUT /reviews/:id/photo` with the image (`image/jpeg|png|webp`, ≤ 5 MB) → the review, its photo
+  PENDING. Again: `409 REVIEW_PHOTO_EXISTS`. Another's review: 404.
+- `GET /reviews/:id` → one's own review.
+
+**Partners** (own listings; another provider's is a 404; suspended providers cannot write):
+- `GET /partner/listings/:id/photos`.
+- `POST /partner/listings/:id/photos` with the image → `201 { id, url, position, … }`.
+  - Errors: `415` not an image type; `422 PHOTO_TYPE_NOT_ALLOWED | PHOTO_TYPE_MISMATCH |
+    PHOTO_EMPTY | PHOTO_CONTENT_INVALID`; `413` over 5 MB; `409 PHOTO_LIMIT_REACHED` (20).
+  - Metadata is stripped before storage.
+- `PUT …/photos/order {photoIds}` (every active photo once, else `422 PHOTO_ORDER_INVALID`) and
+  `POST …/photos/:photoId/primary`.
+- `DELETE …/photos/:photoId` → 204.
+- `GET /partner/listing-photos/:id/file`.
+- `GET|PUT /partner/listings/:id/amenities {codes}` → `{ allowed, selected }`; codes outside the
+  type's list: `422 AMENITY_NOT_ALLOWED` (also a database trigger).
+- `GET /partner/reviews` (read-only; includes hidden ones, marked).
+
+**Admins:**
+- `GET /admin/reviews?status=PUBLISHED|HIDDEN&listingId=`.
+- `POST /admin/reviews/:id/hide {reason}` → final; again: `changed: false`.
+- `GET /admin/review-photos?status=PENDING|APPROVED|REJECTED`.
+- `POST /admin/review-photos/:id/approve` and `…/reject {note}`; deciding again the other way:
+  `409 REVIEW_PHOTO_DECIDED`.
+- `GET /admin/listings/:id/photos` and `GET /admin/listing-photos/:id/file`.
+- `POST /admin/listing-photos/:id/remove {reason}` → tombstone, object deleted.
+
+Audit actions added: `listing.amenities.set`, `listing.photo.upload|reorder|delete|remove`,
+`review.create`, `review.photo.upload|approve|reject`, `review.hide` (metadata only, never files).
+Database guards (`reviews_*`, `review_photos_*`, `listing_photos_*` → `409
+REVIEW_OR_PHOTO_STATE_CONFLICT`) keep reviews immutable, hides and photo decisions final, files
+unchanged and removal final.
+
 ## Why the API is vertical-agnostic
 
 No endpoint knows about hotels, buses or guides. The listing type comes from data

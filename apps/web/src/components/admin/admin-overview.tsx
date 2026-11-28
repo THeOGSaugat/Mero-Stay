@@ -58,6 +58,11 @@ export function AdminOverview() {
             title: "Settlements",
             text: "Pay-at-property payments that do not match the invoices",
           },
+          {
+            href: "/admin/reviews",
+            title: "Reviews",
+            text: "Hide reviews and approve review photos",
+          },
           { href: "/admin/admins", title: "Admins", text: "Add, suspend and reactivate admins" },
           { href: "/admin/audit-log", title: "Audit log", text: "Who changed what, and when" },
         ].map((card) => (

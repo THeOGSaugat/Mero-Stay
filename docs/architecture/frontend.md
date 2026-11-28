@@ -268,6 +268,21 @@ Display logic: `src/lib/refunds-display.ts` (start labels, percentages from basi
 words, the cancellation summary, refund statuses and actions, settlement labels, clawbacks); money
 only through `formatMoney`.
 
+### Phase 15 additions (ADR 0021)
+
+| Where | What |
+|---|---|
+| Search cards, listing page | The listing's own photo (served by the API, `unoptimized`: no resizing yet) or, without one, the labelled illustration; the rating ("4.5 out of 5 · 2 reviews", only with reviews); amenities. The listing page adds a gallery and a paginated Reviews section (`?reviewsPage=`; reviewers as "Sita R."; a photo only once approved) |
+| `/search` | Amenity checkboxes for the current listing type, from `GET /amenities` (no amenity code in web code: guard test) |
+| `/trips/[id]` | "Write a review" on a booking that is over: stars, optional title and text, then an optional photo (waiting for approval until an admin approves it) |
+| `/partner/listings/[id]` | Photos (upload, earlier/later, delete; the first is the main photo; thumbnails fetched with the provider header) and the amenity checklist |
+| `/partner/reviews` (new) | The business's reviews, read-only |
+| `/admin/reviews` (new) | Review photos to approve or reject, and reviews to hide (with a reason) |
+| `/admin/listings` | Each listing's photos, removable with a reason |
+
+Display logic: `lib/listing-media.ts` (photo or illustration, rating label, stars),
+`lib/reviews-display.ts` (review and photo checks), amenity filters in `lib/search.ts`.
+
 ## Admin guard and audit handling in the UI
 
 - **Guard = navigation.** `adminAccess()`: a visitor goes to login. A logged-in customer or
@@ -312,8 +327,8 @@ Forms use native inputs and `FormData`.
 
 | Kind | Where | Covers |
 |---|---|---|
-| Unit (Vitest) | `src/lib/*.test.ts` | Phase 14 (`phase14-logic.test.ts`): Nepal start labels, percentages, notice, the cancellation summary (no policy, non-refundable, too late, pay at property, midnight fallback), start-time fields, refund actions per state and gateway, labels, clawbacks and deductions. Phase 13 (`phase13-logic.test.ts`): categories (never flights), search titles, illustrative images, trip steps, `Rs.` formatting. Money formatting (incl. > 2^53), price input, search query building (no inactive types), auth state, safe `next` paths, API client (credentials, CSRF on writes, errors, Retry-After), quote and totals rows, cancellation rules, calendar window, config, health check. Track C (`admin-logic.test.ts`): admin guard and 404/403 → not found, the blocked-approval message, money and masking reuse, audit rows (flattening, literal markup, secret hiding, re-masking), no `dangerouslySetInnerHTML` in any source file. Track B (`partner-logic.test.ts`): partner money reuse, rupees → minor units, percent ⇄ bps, masked bank display (never more than 4 characters), partner route guard and 404 → not-found, `X-Provider-Id` + CSRF headers, settle key reuse and one-time success, document checklist, detail fields, inventory error messages, Nepal "today" |
-| E2E (Playwright) | `e2e/booking.spec.ts`, `e2e/partner.spec.ts`, `e2e/admin.spec.ts`, `e2e/admin-ops.spec.ts`, `e2e/payments.spec.ts`, `e2e/policies-documents.spec.ts`, `e2e/refunds.spec.ts`, `e2e/home.spec.ts` | Phase 14 (`refunds.spec.ts`): a customer cancels a paid stay and sees the exact refund, an admin approves and executes it and sees it refunded, a customer cannot open the refund queue. The customer booking journey, the partner dashboard journey and the admin console journey on desktop and mobile Chromium; non-admins get "Page not found" (API 403); protected pages redirect to login; Phase 1 home and health checks. Phase 9: the admin journey sends a forged `X-Forwarded-For` on every request and checks the audit row shows the address the web server saw. **Runs in CI on every push** ([ci.md](../development/ci.md)) |
+| Unit (Vitest) | `src/lib/*.test.ts` | Phase 15 (`phase15-logic.test.ts`): photo or illustration, rating labels and stars, review and photo checks, amenity filters (ticked boxes, API list, page links, invalid codes). Phase 14 (`phase14-logic.test.ts`): Nepal start labels, percentages, notice, the cancellation summary (no policy, non-refundable, too late, pay at property, midnight fallback), start-time fields, refund actions per state and gateway, labels, clawbacks and deductions. Phase 13 (`phase13-logic.test.ts`): categories (never flights), search titles, illustrative images, trip steps, `Rs.` formatting. Money formatting (incl. > 2^53), price input, search query building (no inactive types), auth state, safe `next` paths, API client (credentials, CSRF on writes, errors, Retry-After), quote and totals rows, cancellation rules, calendar window, config, health check. Track C (`admin-logic.test.ts`): admin guard and 404/403 → not found, the blocked-approval message, money and masking reuse, audit rows (flattening, literal markup, secret hiding, re-masking), no `dangerouslySetInnerHTML` in any source file. Track B (`partner-logic.test.ts`): partner money reuse, rupees → minor units, percent ⇄ bps, masked bank display (never more than 4 characters), partner route guard and 404 → not-found, `X-Provider-Id` + CSRF headers, settle key reuse and one-time success, document checklist, detail fields, inventory error messages, Nepal "today" |
+| E2E (Playwright) | `e2e/booking.spec.ts`, `e2e/partner.spec.ts`, `e2e/admin.spec.ts`, `e2e/admin-ops.spec.ts`, `e2e/payments.spec.ts`, `e2e/policies-documents.spec.ts`, `e2e/refunds.spec.ts`, `e2e/reviews-photos.spec.ts`, `e2e/home.spec.ts` | Phase 15 (`reviews-photos.spec.ts`): a customer whose stay is over reviews it and the listing shows the rating, the partner uploads a photo that replaces the illustration, an admin hides the review. Phase 14 (`refunds.spec.ts`): a customer cancels a paid stay and sees the exact refund, an admin approves and executes it and sees it refunded, a customer cannot open the refund queue. The customer booking journey, the partner dashboard journey and the admin console journey on desktop and mobile Chromium; non-admins get "Page not found" (API 403); protected pages redirect to login; Phase 1 home and health checks. Phase 9: the admin journey sends a forged `X-Forwarded-For` on every request and checks the audit row shows the address the web server saw. **Runs in CI on every push** ([ci.md](../development/ci.md)) |
 
 Run the booking journey against a **disposable** database (never dev):
 

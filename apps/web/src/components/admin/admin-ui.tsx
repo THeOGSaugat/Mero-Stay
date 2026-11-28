@@ -23,6 +23,7 @@ const SECTIONS = [
   { href: "/admin/late-payments", label: "Late payments" },
   { href: "/admin/refund-requests", label: "Refund requests" },
   { href: "/admin/settlements", label: "Settlements" },
+  { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/admins", label: "Admins" },
   { href: "/admin/audit-log", label: "Audit log" },
 ] as const;

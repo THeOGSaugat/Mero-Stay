@@ -1,3 +1,17 @@
+import {
+  serializeAmenity,
+  setAmenitiesSchema,
+  type AmenitiesService,
+} from "../amenities/amenities.service.js";
+import { sendPhoto } from "../photos/photo-file.js";
+import {
+  photoOrderSchema,
+  serializePhoto,
+  type ListingPhotosService,
+} from "../photos/listing-photos.service.js";
+import { photoBody, photoUpload } from "../reviews/media.routes.js";
+import { serializePartnerReview, serializeReviewsPage } from "../reviews/reviews.serializers.js";
+import { listingReviewsQuerySchema, type ReviewsService } from "../reviews/reviews.service.js";
 import { raw, Router, type RequestHandler, type Response } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "../../generated/prisma/client.js";
@@ -57,7 +71,7 @@ import {
 } from "../providers/providers.schemas.js";
 import { serializeDocument, serializeProfile } from "../providers/providers.serializers.js";
 import type { ProvidersService } from "../providers/providers.service.js";
-import { createPartnerContext, currentPartner } from "./partner-context.js";
+import { assertProviderWritable, createPartnerContext, currentPartner } from "./partner-context.js";
 
 import { payoutsListQuerySchema, type PayoutsService } from "../payouts/payouts.service.js";
 import {
@@ -76,6 +90,9 @@ export interface PartnerRouterDeps {
   finance: FinanceService;
   policies: CancellationPoliciesService;
   payouts: PayoutsService;
+  photos: ListingPhotosService;
+  amenities: AmenitiesService;
+  reviews: ReviewsService;
 }
 
 const itemParamsSchema = z.object({ itemId: uuidSchema }).strict();
@@ -95,6 +112,7 @@ function markReplay(res: Response, result: IdempotentResult): void {
  */
 export function createPartnerRouter(deps: PartnerRouterDeps): Router {
   const { auth, providers, listings, inventory, bookings, finance, policies, payouts } = deps;
+  const { photos, amenities, reviews } = deps;
   const router = Router();
   router.use("/partner", auth.loadSession, auth.requireAuth, auth.requireCsrf);
 
@@ -417,6 +435,90 @@ export function createPartnerRouter(deps: PartnerRouterDeps): Router {
   });
 
   // Own payout batches (Phase 12, ADR 0018): read-only; another provider's is a 404.
+  // ------------------------------------------------------------------ Phase 15 (ADR 0021)
+  // Listing photos: own listings only (another provider's listing is a 404). Public once the
+  // listing is public, through GET /listing-photos/:id; the partner sees them in any state here.
+  const listingParams = z.object({ id: uuidSchema }).strict();
+  const photoParams = z.object({ id: uuidSchema, photoId: uuidSchema }).strict();
+  const photoUrl = (id: string) => `/api/v1/partner/listing-photos/${id}/file`;
+
+  router.get("/partner/listings/:id/photos", async (req, res) => {
+    const { id } = listingParams.parse(req.params);
+    const rows = await photos.list(currentPartner(req).providerId, id);
+    res.json({ data: rows.map((p) => serializePhoto(p, photoUrl)) });
+  });
+  router.post("/partner/listings/:id/photos", photoUpload, async (req, res) => {
+    const { id } = listingParams.parse(req.params);
+    const partner = currentPartner(req);
+    assertProviderWritable(partner.providerStatus);
+    const photo = await photos.upload(
+      auditContextOf(req),
+      partner.providerId,
+      id,
+      photoBody(req),
+      req.headers["content-type"],
+    );
+    res.status(201).json({ data: serializePhoto(photo, photoUrl) });
+  });
+  router.put("/partner/listings/:id/photos/order", async (req, res) => {
+    const { id } = listingParams.parse(req.params);
+    const { photoIds } = photoOrderSchema.parse(req.body ?? {});
+    const partner = currentPartner(req);
+    assertProviderWritable(partner.providerStatus);
+    const rows = await photos.reorder(auditContextOf(req), partner.providerId, id, photoIds);
+    res.json({ data: rows.map((p) => serializePhoto(p, photoUrl)) });
+  });
+  router.post("/partner/listings/:id/photos/:photoId/primary", async (req, res) => {
+    const { id, photoId } = photoParams.parse(req.params);
+    const partner = currentPartner(req);
+    assertProviderWritable(partner.providerStatus);
+    const rows = await photos.makePrimary(auditContextOf(req), partner.providerId, id, photoId);
+    res.json({ data: rows.map((p) => serializePhoto(p, photoUrl)) });
+  });
+  router.delete("/partner/listings/:id/photos/:photoId", async (req, res) => {
+    const { photoId } = photoParams.parse(req.params);
+    const partner = currentPartner(req);
+    assertProviderWritable(partner.providerStatus);
+    const { objectRemoved } = await photos.remove(auditContextOf(req), photoId, {
+      providerId: partner.providerId,
+    });
+    if (!objectRemoved)
+      req.log.warn({ photoId }, "Removed photo's stored object could not be deleted");
+    res.status(204).end();
+  });
+  router.get("/partner/listing-photos/:id/file", async (req, res) => {
+    const { id } = listingParams.parse(req.params);
+    const { photo, body } = await photos.readPrivate(id, currentPartner(req).providerId);
+    sendPhoto(res, photo, body, "private");
+  });
+
+  // Amenities: tick from the listing type's checklist (data, ADR 0021).
+  router.get("/partner/listings/:id/amenities", async (req, res) => {
+    const { id } = listingParams.parse(req.params);
+    const { allowed, selected } = await amenities.ownSelection(currentPartner(req).providerId, id);
+    res.json({ data: { allowed: allowed.map(serializeAmenity), selected } });
+  });
+  router.put("/partner/listings/:id/amenities", async (req, res) => {
+    const { id } = listingParams.parse(req.params);
+    const { codes } = setAmenitiesSchema.parse(req.body ?? {});
+    const partner = currentPartner(req);
+    assertProviderWritable(partner.providerStatus);
+    const { allowed, selected } = await amenities.setForListing(
+      auditContextOf(req),
+      partner.providerId,
+      id,
+      codes,
+    );
+    res.json({ data: { allowed: allowed.map(serializeAmenity), selected } });
+  });
+
+  // Reviews of own listings: read-only (only admins hide).
+  router.get("/partner/reviews", async (req, res) => {
+    const query = listingReviewsQuerySchema.parse(req.query);
+    const { rows, total } = await reviews.listForProvider(currentPartner(req).providerId, query);
+    res.json(serializeReviewsPage(rows, total, query, serializePartnerReview));
+  });
+
   // Own clawbacks only (gap 39): what is deducted from future payouts, and why.
   router.get("/partner/clawbacks", async (req, res) => {
     res.json(serializeClawbacks(await payouts.listClawbacks(currentPartner(req).providerId)));
