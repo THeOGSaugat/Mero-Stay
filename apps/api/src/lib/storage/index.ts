@@ -4,7 +4,11 @@ import { LocalDiskStorage } from "./local-disk-storage.js";
 import { S3Storage } from "./s3-storage.js";
 
 export type { DocumentStorage } from "./document-storage.js";
-export { documentStorageKey } from "./document-storage.js";
+export {
+  documentStorageKey,
+  listingPhotoStorageKey,
+  reviewPhotoStorageKey,
+} from "./document-storage.js";
 export { LocalDiskStorage } from "./local-disk-storage.js";
 export { S3Storage } from "./s3-storage.js";
 

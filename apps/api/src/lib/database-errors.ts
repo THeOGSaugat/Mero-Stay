@@ -164,6 +164,33 @@ export function mapDatabaseError(err: unknown): AppError | null {
       "The clawback or reconciliation record cannot change that way.",
     );
   }
+  // Phase 15 (ADR 0021): amenities, photos and reviews. Before the generic prefixes.
+  if (sqlState === "23514" && constraint === "listing_amenities_allowed_chk") {
+    return new AppError(
+      422,
+      "AMENITY_NOT_ALLOWED",
+      "That amenity is not offered for this kind of listing.",
+    );
+  }
+  if (sqlState === "23514" && constraint === "reviews_eligible_chk") {
+    return new AppError(
+      409,
+      "REVIEW_NOT_ALLOWED",
+      "Only the customer can review a booking, once it is over.",
+    );
+  }
+  if (
+    sqlState === "23514" &&
+    (constraint?.startsWith("reviews_") ||
+      constraint?.startsWith("review_photos_") ||
+      constraint?.startsWith("listing_photos_"))
+  ) {
+    return new AppError(
+      409,
+      "REVIEW_OR_PHOTO_STATE_CONFLICT",
+      "The review or photo cannot change that way.",
+    );
+  }
   if (
     sqlState === "23514" &&
     (constraint?.startsWith("provider_invoice_adjustments_") ||

@@ -104,7 +104,11 @@ describe("sample seed", () => {
   });
 
   it("has a review only on a completed booking item", async () => {
-    const reviews = await prisma.review.findMany({ include: { bookingItem: true } });
+    // The seed's own reviews (other test files write reviews of their own since Phase 15).
+    const reviews = await prisma.review.findMany({
+      where: { title: "Sample review" },
+      include: { bookingItem: true },
+    });
     expect(reviews.length).toBeGreaterThan(0);
     for (const review of reviews) expect(review.bookingItem.status).toBe("COMPLETED");
   });
