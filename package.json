@@ -30,6 +30,8 @@
     "db:migrate": "npm run db:migrate -w @merostay/api",
     "db:migrate:status": "npm run db:migrate:status -w @merostay/api",
     "db:seed": "npm run db:seed -w @merostay/api",
+    "db:seed:reset": "npm run db:seed:reset -w @merostay/api",
+    "db:seed:sample": "npm run db:seed:sample -w @merostay/api",
     "db:check": "npm run db:check -w @merostay/api",
     "jobs:hold-release": "npm run jobs:hold-release -w @merostay/api",
     "jobs:hold-release:watch": "npm run jobs:hold-release:watch -w @merostay/api"

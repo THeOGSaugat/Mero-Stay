@@ -22,7 +22,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
-    // `npm run db:seed`: sample data for local development (refuses to run twice).
+    // `npm run db:seed:sample`: the older sample data (refuses to run twice). `npm run db:seed`
+    // runs the idempotent demo data (src/scripts/demo-seed.ts).
     seed: "tsx src/scripts/seed.ts",
   },
   // `prisma generate` does not need a database, so the URL is optional here

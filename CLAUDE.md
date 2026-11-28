@@ -395,7 +395,9 @@ npm run db:generate          # regenerate Prisma client
 npm run db:check             # verify Prisma ↔ Neon connectivity (pooled + direct)
 npm run db:migrate           # apply migrations to the dev database (direct URL)
 npm run db:migrate:status    # show applied/pending migrations
-npm run db:seed              # insert SAMPLE data into the dev database (once)
+npm run db:seed              # idempotent DEMO data (dev only, guarded; README "Demo Data")
+npm run db:seed:reset        # remove the demo data only (dev only, guarded)
+npm run db:seed:sample       # the older sample data (once)
 npm run dev                  # API :4000 + web :3000 with reload
 npm run build                # production builds
 npm start                    # run production builds
