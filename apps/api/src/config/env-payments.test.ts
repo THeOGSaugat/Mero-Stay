@@ -5,6 +5,7 @@ import {
   paymentSimulatorEnabled,
   paymentsConfigFromEnv,
 } from "./env.js";
+import { PRODUCTION_NOTIFICATIONS_ENV } from "../testing/production-env.js";
 
 const url =
   "postgresql://user:s3cret-pass@ep-test-pooler.eu-central-1.aws.neon.tech/db?sslmode=require";
@@ -15,6 +16,7 @@ const production = {
   TRUST_PROXY_ADDRESSES: "loopback",
   STORAGE_DRIVER: "local",
   STORAGE_LOCAL_DIR: "/var/lib/merostay/documents",
+  ...PRODUCTION_NOTIFICATIONS_ENV,
 };
 // Placeholders only (never real keys).
 const esewaKeys = { ESEWA_PRODUCT_CODE: "EPAYTEST", ESEWA_SECRET_KEY: "placeholder-esewa-key" };

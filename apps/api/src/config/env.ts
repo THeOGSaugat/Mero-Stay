@@ -1,3 +1,4 @@
+import { SPARROW_DEFAULT_URL, type NotificationsDelivery } from "../lib/notifications/index.js";
 import { existsSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,6 +136,36 @@ const envSchema = z
       z.coerce.number().int().min(5).max(3600).default(60),
     ),
     /**
+     * Notifications (Phase 16, ADR 0022). "log": nothing is sent, messages are logged. "live":
+     * Amazon SES (email) and Sparrow SMS. Outside production the log adapter is ALWAYS used,
+     * whatever this says; production defaults to live and refuses to start without its settings.
+     */
+    NOTIFICATIONS_MODE: z.preprocess(emptyAsUndefined, z.enum(["log", "live"]).optional()),
+    /** How often the notifications worker looks for due rows in --watch mode (default 15 s). */
+    NOTIFICATIONS_INTERVAL_SECONDS: z.preprocess(
+      emptyAsUndefined,
+      z.coerce.number().int().min(1).max(3600).default(15),
+    ),
+    /** Amazon SES. Keys optional (both or neither): without them the SDK uses its default chain (an IAM role). */
+    AWS_REGION: z.preprocess(
+      emptyAsUndefined,
+      z
+        .string()
+        .regex(/^[a-z]{2}(-[a-z]+)+-\d$/, { error: "must be an AWS region, e.g. ap-south-1" })
+        .optional(),
+    ),
+    AWS_ACCESS_KEY_ID: z.preprocess(emptyAsUndefined, z.string().min(16).max(128).optional()),
+    /** Never logged or echoed. */
+    AWS_SECRET_ACCESS_KEY: z.preprocess(emptyAsUndefined, z.string().min(16).max(128).optional()),
+    /** The verified SES sender, e.g. "MeroStay <no-reply@merostay.com.np>" or a bare address. */
+    SES_FROM_EMAIL: z.preprocess(emptyAsUndefined, z.string().min(3).max(320).optional()),
+    /** Sparrow SMS token. Never logged or echoed. */
+    SPARROW_SMS_TOKEN: z.preprocess(emptyAsUndefined, z.string().min(8).max(200).optional()),
+    /** Sparrow's approved sender identity for this account. */
+    SPARROW_SMS_FROM: z.preprocess(emptyAsUndefined, z.string().min(1).max(30).optional()),
+    /** Test-only override of Sparrow's API URL; refused in production. */
+    SPARROW_SMS_API_URL: z.preprocess(emptyAsUndefined, z.url().optional()),
+    /**
      * Proxies in front of the API whose X-Forwarded-For entry is believed (ADR 0014): 0 = the API
      * is exposed directly, 1 = the MeroStay web server, 2 = web server + one edge/load balancer.
      * Required in production; default 1 elsewhere (the web server on this machine).
@@ -267,6 +298,9 @@ const envSchema = z
         }
       }
     }
+    notificationIssues(env).forEach(([path, message]) =>
+      ctx.addIssue({ code: "custom", path: [path], message }),
+    );
     if ((env.S3_ACCESS_KEY_ID === undefined) !== (env.S3_SECRET_ACCESS_KEY === undefined)) {
       ctx.addIssue({
         code: "custom",
@@ -277,6 +311,51 @@ const envSchema = z
   });
 
 export type Env = z.infer<typeof envSchema>;
+
+/** Whether real email/SMS leave: production, unless NOTIFICATIONS_MODE=log (ADR 0022). */
+export function notificationsAreLive(env: {
+  NODE_ENV: string;
+  NOTIFICATIONS_MODE?: "log" | "live" | undefined;
+}): boolean {
+  return env.NODE_ENV === "production" && env.NOTIFICATIONS_MODE !== "log";
+}
+
+/**
+ * Notification configuration problems as [variable, message] (ADR 0022). Live delivery needs SES
+ * (region + sender), Sparrow (token + sender) and the web origin for links; AWS keys come as a
+ * pair; the Sparrow URL override is for tests only.
+ */
+function notificationIssues(env: {
+  NODE_ENV: string;
+  NOTIFICATIONS_MODE?: "log" | "live" | undefined;
+  AWS_REGION?: string | undefined;
+  AWS_ACCESS_KEY_ID?: string | undefined;
+  AWS_SECRET_ACCESS_KEY?: string | undefined;
+  SES_FROM_EMAIL?: string | undefined;
+  SPARROW_SMS_TOKEN?: string | undefined;
+  SPARROW_SMS_FROM?: string | undefined;
+  SPARROW_SMS_API_URL?: string | undefined;
+  PUBLIC_WEB_URL?: string | undefined;
+}): [string, string][] {
+  const issues: [string, string][] = [];
+  if ((env.AWS_ACCESS_KEY_ID === undefined) !== (env.AWS_SECRET_ACCESS_KEY === undefined)) {
+    issues.push([
+      "AWS_SECRET_ACCESS_KEY",
+      "AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be set together (or both unset)",
+    ]);
+  }
+  if (env.NODE_ENV === "production" && env.SPARROW_SMS_API_URL) {
+    issues.push(["SPARROW_SMS_API_URL", "is for tests only and is refused in production"]);
+  }
+  if (!notificationsAreLive(env)) return issues;
+  const why = "is required to send notifications (or set NOTIFICATIONS_MODE=log)";
+  if (!env.AWS_REGION) issues.push(["AWS_REGION", why]);
+  if (!env.SES_FROM_EMAIL) issues.push(["SES_FROM_EMAIL", why]);
+  if (!env.SPARROW_SMS_TOKEN) issues.push(["SPARROW_SMS_TOKEN", why]);
+  if (!env.SPARROW_SMS_FROM) issues.push(["SPARROW_SMS_FROM", why]);
+  if (!env.PUBLIC_WEB_URL) issues.push(["PUBLIC_WEB_URL", `${why} (links in messages)`]);
+  return issues;
+}
 
 /**
  * Payment configuration problems as [variable, message] (ADR 0017). Production: gateways and the
@@ -485,5 +564,40 @@ export function paymentsConfigFromEnv(env: Env): PaymentsConfig {
     }),
     publicWebUrl: env.PUBLIC_WEB_URL ? env.PUBLIC_WEB_URL.replace(/\/+$/, "") : null,
     mode,
+  };
+}
+
+/** Notification delivery and the web origin used in links (Phase 16, ADR 0022). */
+export interface NotificationsConfig {
+  delivery: NotificationsDelivery;
+  /** Origin for links in messages, no trailing slash. Development default: http://localhost:3000. */
+  webUrl: string;
+  intervalMs: number;
+}
+
+export function notificationsConfigFromEnv(env: Env): NotificationsConfig {
+  const webUrl = (env.PUBLIC_WEB_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const intervalMs = env.NOTIFICATIONS_INTERVAL_SECONDS * 1000;
+  if (!notificationsAreLive(env)) {
+    return { delivery: { mode: "log", redact: env.NODE_ENV === "production" }, webUrl, intervalMs };
+  }
+  // parseEnv has refused a live configuration without these.
+  return {
+    delivery: {
+      mode: "live",
+      ses: {
+        region: env.AWS_REGION!,
+        fromEmail: env.SES_FROM_EMAIL!,
+        accessKeyId: env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+      },
+      sparrow: {
+        token: env.SPARROW_SMS_TOKEN!,
+        from: env.SPARROW_SMS_FROM!,
+        apiUrl: env.SPARROW_SMS_API_URL ?? SPARROW_DEFAULT_URL,
+      },
+    },
+    webUrl,
+    intervalMs,
   };
 }

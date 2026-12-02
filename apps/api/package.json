@@ -24,11 +24,14 @@
     "db:check": "tsx src/scripts/db-check.ts",
     "jobs:hold-release": "tsx src/scripts/hold-release.ts",
     "jobs:hold-release:watch": "tsx src/scripts/hold-release.ts --watch",
+    "jobs:notifications": "tsx src/scripts/notifications.ts",
+    "jobs:notifications:watch": "tsx src/scripts/notifications.ts --watch",
     "fake-gateways": "tsx src/scripts/fake-gateways.ts",
     "payment:sandbox-check": "tsx src/scripts/payment-sandbox-check.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1178.0",
+    "@aws-sdk/client-sesv2": "^3.1183.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "express": "5.3.0",

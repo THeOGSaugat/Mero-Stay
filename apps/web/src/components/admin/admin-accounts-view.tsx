@@ -18,8 +18,8 @@ import { AdminError, useAdminData, useAdminRequest } from "./admin-ui";
 
 /**
  * Admin accounts (Phase 12, gap 9, ADR 0018). A new admin gets a one-time setup link (24 h),
- * shown here ONCE: hand it over in person or by phone (MeroStay sends no email yet). The new
- * admin chooses their own password. You cannot suspend yourself or the last active admin.
+ * shown here ONCE and also emailed to the new admin (Phase 16, gap 37, ADR 0022); if the email
+ * does not arrive, hand it over in person or by phone. The new admin chooses their own password. You cannot suspend yourself or the last active admin.
  */
 export function AdminAccounts() {
   const { data, error, reload } = useAdminData<{ data: AdminAccount[] }>("/admins");
@@ -114,8 +114,8 @@ export function AdminAccounts() {
               {setupUrl(window.location.origin, link.link)}
             </span>
             <span className="mt-1 block">
-              Works once until {formatTimestamp(link.link.expiresAt)}. Hand it over in person or by
-              phone; MeroStay does not email it yet.
+              Works once until {formatTimestamp(link.link.expiresAt)}. We have emailed it to them
+              too; if it does not arrive, hand it over in person or by phone.
             </span>
           </Alert>
         </div>
