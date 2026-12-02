@@ -4,6 +4,7 @@ import {
   authConfigFromEnv,
   loadEnvFileIfPresent,
   parseEnv,
+  paymentSimulatorEnabled,
   paymentsConfigFromEnv,
   storageConfigFromEnv,
   trustProxyConfigFromEnv,
@@ -41,6 +42,7 @@ const app = createApp({
   prisma,
   auth,
   payments: paymentsConfigFromEnv(env),
+  paymentSimulator: paymentSimulatorEnabled(env),
   trustProxy,
   storage,
 });
@@ -63,6 +65,11 @@ const server = app.listen(env.PORT, (error) => {
     },
     "MeroStay API listening",
   );
+  if (paymentSimulatorEnabled(env)) {
+    logger.warn(
+      "DEV payment simulator is ON (PAYMENT_SIMULATOR_ENABLED=true): trips can be marked paid without a gateway",
+    );
+  }
 });
 
 let shuttingDown = false;

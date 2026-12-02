@@ -4,13 +4,32 @@ How to run and test online payments locally (ADR 0017). Sandbox / UAT only: **no
 credentials, no real money**. Real keys go only in the git-ignored `apps/api/.env` (or the
 production secret store), never in a committed file.
 
-## Three ways to pay locally
+## Ways to pay locally
 
 | Setup | What happens | Network |
 |---|---|---|
+| `PAYMENT_SIMULATOR_ENABLED=true` | **Easiest.** A "🧪 Simulate successful payment (dev only)" button on the trip page records the online amount as paid (below) | None |
 | `PAYMENT_GATEWAYS=simulated` | Test gateway: pay through `POST …/payments/:id/confirm` (API only; the web UI does not offer it) | None |
 | Local fakes (what tests use) | `npm run fake-gateways -w @merostay/api` with test keys, and the API pointed at it (below) | None |
 | eSewa UAT / Khalti sandbox | The real test services, with the sandbox keys below | Internet |
+
+### The dev payment simulator
+
+eSewa and Khalti can only send a customer back to a public address, not to `localhost`. For
+clicking through checkout locally, put `PAYMENT_SIMULATOR_ENABLED=true` in `apps/api/.env` and
+restart the API (it logs a warning that the simulator is on). Then confirm a trip with items paid
+online, open it, and press **🧪 Simulate successful payment (dev only)** under *Pay online*; the page
+reloads showing the items as *Paid*.
+
+- The button calls `POST /api/v1/dev/payments/simulate-success` with `{ "tripId": "…" }` (session +
+  CSRF; your own trips only, another user's trip is a 404). The API starts a payment intent for
+  exactly what is due and records it as captured through the payments service code a verified
+  gateway callback uses: allocations, item and trip status and the database guards all apply. The
+  payment is stored with gateway `simulated`; eSewa and Khalti are not involved or imitated.
+- It needs no `PAYMENT_GATEWAYS`. It is **off unless `PAYMENT_SIMULATOR_ENABLED` is exactly
+  `true`, and always off when `NODE_ENV=production`**: its paths are then not mounted and answer
+  `404` like any unknown path. The web button is also left out of production builds, and appears
+  only when `GET /api/v1/dev/payments/simulator` answers.
 
 ### Using the local fakes by hand
 

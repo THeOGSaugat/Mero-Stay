@@ -30,6 +30,7 @@ import { createLocationsRouter } from "./modules/locations/locations.routes.js";
 import { createProvidersService } from "./modules/providers/providers.service.js";
 import { NO_PAYMENTS, type PaymentsConfig } from "./modules/payments/payments.config.js";
 import { createPaymentsRouter } from "./modules/payments/payments.routes.js";
+import { createPaymentSimulatorRouter } from "./modules/payments/payment-simulator.routes.js";
 import { createPaymentsService } from "./modules/payments/payments.service.js";
 import { createRefundsService } from "./modules/refunds/refunds.service.js";
 import { createAdminAccountsService } from "./modules/admin-accounts/admin-accounts.service.js";
@@ -54,6 +55,11 @@ export interface AppDependencies {
   auth?: AuthConfig;
   /** Online payment gateway (ADR 0007). Default: none (payment intents/confirm return 503). */
   payments?: PaymentsConfig;
+  /**
+   * DEV ONLY: mount the payment simulator (/api/v1/dev/payments/...). server.ts passes
+   * paymentSimulatorEnabled(env), which is never true in production. Default: off (404).
+   */
+  paymentSimulator?: boolean;
   /** Clock, injectable for tests (hold expiry, "today" in Nepal). */
   now?: () => Date;
   /**
@@ -143,6 +149,16 @@ export function createApp(deps: AppDependencies): Express {
     });
     // Always authenticated; owner-scoped (ADR 0007).
     v1.use(createPaymentsRouter({ service: paymentsService, auth: authMiddleware }));
+    if (deps.paymentSimulator === true) {
+      v1.use(
+        createPaymentSimulatorRouter({
+          prisma: deps.prisma,
+          now,
+          payments: paymentsConfig,
+          auth: authMiddleware,
+        }),
+      );
+    }
     const providersService = createProvidersService({
       prisma: deps.prisma,
       now,

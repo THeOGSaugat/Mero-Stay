@@ -583,6 +583,19 @@ changes nothing (no second capture, no second allocation, also under concurrency
 
 `{ "data": { "currency": "NPR", "currencyExponent": 2, "payments": [ <payment>, … ] } }`, oldest first.
 
+### DEV ONLY: payment simulator (`PAYMENT_SIMULATOR_ENABLED=true`, never in production)
+
+Mounted only when the API runs with `NODE_ENV` other than `production` **and**
+`PAYMENT_SIMULATOR_ENABLED=true`; otherwise both paths are `404 NOT_FOUND`. Session required;
+another user's trip is a 404. See [payments.md](../development/payments.md#the-dev-payment-simulator).
+
+- `GET /api/v1/dev/payments/simulator` → `200 { "data": { "enabled": true } }` (the web app shows its
+  dev button only then).
+- `POST /api/v1/dev/payments/simulate-success` (CSRF) with `{ "tripId": "<uuid>" }` (no other fields)
+  → `200`, the same body as `…/payments/:paymentId/confirm`. It creates a `simulated` intent for what
+  is due online and records it as fully captured through the payments service. Errors are those of
+  the intent: `404 TRIP_NOT_FOUND`, `409 NOTHING_DUE` (already paid), `409 TRIP_EXPIRED`, and so on.
+
 ## Admin endpoints (ADR 0007)
 
 Admin = the session user has role `ADMIN` (re-read on every request). No API grants that role;

@@ -12,6 +12,7 @@ import {
 } from "@/lib/payment-flow";
 import { useAuth } from "../auth/auth-provider";
 import { Alert, buttonPrimary } from "../ui/primitives";
+import { DevPaymentSimulator } from "./dev-payment-simulator";
 
 /**
  * "Pay online" on a confirmed trip (ADR 0017): the customer picks eSewa or Khalti; the API starts
@@ -108,6 +109,7 @@ export function PayOnline({ trip }: { trip: Trip }) {
           ? "Opening the payment page…"
           : `Pay ${due} with ${ONLINE_GATEWAYS.find((g) => g.id === gateway)?.label ?? ""}`}
       </button>
+      <DevPaymentSimulator tripId={trip.id} />
     </section>
   );
 }

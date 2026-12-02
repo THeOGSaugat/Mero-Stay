@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { authConfigFromEnv, paymentsConfigFromEnv, parseEnv } from "./env.js";
+import {
+  authConfigFromEnv,
+  parseEnv,
+  paymentSimulatorEnabled,
+  paymentsConfigFromEnv,
+} from "./env.js";
 
 const url =
   "postgresql://user:s3cret-pass@ep-test-pooler.eu-central-1.aws.neon.tech/db?sslmode=require";
@@ -125,5 +130,39 @@ describe("payment gateway configuration (ADR 0017)", () => {
       /KHALTI_SECRET_KEY: is required for khalti/,
     );
     expect(paymentsConfigFromEnv(parseEnv({ DATABASE_URL: url })).gateways).toEqual({});
+  });
+});
+
+describe("dev payment simulator switch", () => {
+  const dev = { DATABASE_URL: url, NODE_ENV: "development" };
+
+  it("is on only with PAYMENT_SIMULATOR_ENABLED=true outside production", () => {
+    expect(paymentSimulatorEnabled(parseEnv({ ...dev, PAYMENT_SIMULATOR_ENABLED: "true" }))).toBe(
+      true,
+    );
+    expect(
+      paymentSimulatorEnabled(
+        parseEnv({ ...dev, NODE_ENV: "test", PAYMENT_SIMULATOR_ENABLED: "true" }),
+      ),
+    ).toBe(true);
+    for (const value of [undefined, "", "false"]) {
+      const env = value === undefined ? dev : { ...dev, PAYMENT_SIMULATOR_ENABLED: value };
+      expect(paymentSimulatorEnabled(parseEnv(env)), String(value)).toBe(false);
+    }
+  });
+
+  it("is never on in production, even when the flag says true", () => {
+    expect(
+      paymentSimulatorEnabled({ NODE_ENV: "production", PAYMENT_SIMULATOR_ENABLED: "true" }),
+    ).toBe(false);
+  });
+
+  it("refuses values other than true or false", () => {
+    expect(issues({ ...dev, PAYMENT_SIMULATOR_ENABLED: "yes" })).toMatch(
+      /PAYMENT_SIMULATOR_ENABLED/,
+    );
+    expect(issues({ ...dev, PAYMENT_SIMULATOR_ENABLED: "TRUE" })).toMatch(
+      /PAYMENT_SIMULATOR_ENABLED/,
+    );
   });
 });
