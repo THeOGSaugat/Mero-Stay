@@ -212,10 +212,25 @@ The admin "Add admin" result now says the link was emailed, and still shows it o
 | Commit `dde96b9` on its own (separate worktree) | typecheck, lint (API and web), Prettier, API unit **441/441**, integration **355/355**, web unit **127/127** |
 | Worker CLI on a copy of the demo data (log adapter) | 2 messages sent: SENT, attempts 1, provider `log` |
 | Migration on legacy data (a copy with a pre-outbox `PENDING` row) | The old row is closed as FAILED with its reason and never sent |
-| CI on the pushed head | See the final report |
-| **Neon integration run** (test branch, committed code) | See below |
+| CI on `44aa919` (run 46930963689) | **Green:** verify job and E2E journeys |
+| **Neon integration run** (test branch, committed code `44aa919`) | **350 passed, 5 skipped**, 26 files, on the second attempt. See below |
 
-NEON_PLACEHOLDER
+**Neon end-of-phase run, every attempt:**
+
+| Attempt | Started (UTC) | Code | Result |
+|---|---|---|---|
+| 1 | 2026-12-02 17:02:56 (ended 18:45:37) | `44aa919`, no uncommitted code | **Not clean:** 348 passed, 2 failed, 5 skipped (6161 s). (a) `partner-admin`: "an activity: its start time as details" got no data back from a listing create after 13 s; (b) `trips`: "a multi-night stay that is full on ONE night…" hit the 30 s test timeout. Neither test touches notification code, both pass locally and in CI, and the Mac did not sleep. The run did not record the failed call's status, so a Neon slowdown is the likely cause but is **not proven** |
+| 2 | 2026-12-02 18:46:16 (ended 20:15:56) | `44aa919`, no uncommitted code before or after | **Passed: 350 passed, 5 skipped, 25 files + 1 skipped**, exit 0, 5380 s (about 90 minutes) |
+
+- **The 5 skipped tests** are the demo-seed file, which runs only against a local database
+  (`describe.skipIf(!local)`), by design.
+- **Guard, checked before the runs:**
+  - the test endpoint (`ep-silent-rain…`, pooled and direct the same) differs from dev
+    (`ep-muddy-sunset…`);
+  - no database URL was set in the shell.
+- **Conditions:** `caffeinate -i npm run test:integration`, lid open, plugged in for most of
+  attempt 2. No sleep events in either run (`pmset` log); no retries, no changed timeouts, no
+  skipped tests beyond the local-only file.
 
 **Existing tests changed** (expected data only, never what is tested):
 
@@ -240,7 +255,8 @@ NEON_PLACEHOLDER
 | `a26c365` | `chore(deps): bump cross-spawn to 7.1.2 (GHSA-ghv9-86vm-4v8m)` | Lockfile only. `npm audit` found a critical advisory already present on `main`; fixed on its own |
 | `32b4691` | `feat(api): add notification outbox, templates and event hooks` | Migration, schema, templates, outbox writers, the four hooks, tests (16 files) |
 | `dde96b9` | `feat(api): add SES and Sparrow adapters, notifications worker and settings` | Adapters, settings, worker and CLI, scripts and dependency, worker tests, `.env.example`, web copy (23 files) |
-| (this commit) | `docs: Phase 16 notifications (ADR 0022, gaps, report)` | ADR 0022, docs, gaps, CLAUDE.md, README, this report |
+| `44aa919` | `docs: Phase 16 notifications (ADR 0022, gaps, report)` | ADR 0022, docs, gaps, CLAUDE.md, README, this report |
+| (this commit) | `docs: record Phase 16 Neon verification` | The Neon attempts and the CI result in this report |
 
 ## Security and constraints checklist
 
