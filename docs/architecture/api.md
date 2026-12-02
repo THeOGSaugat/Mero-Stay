@@ -180,7 +180,7 @@ refunded amounts → 422 `PAYMENT_INVARIANT_VIOLATED`, clawbacks and settlement 
 | POST | `/api/v1/admin/payout-batches/:id/schedule`, `…/mark-paid`, `…/mark-failed` | ADMIN: schedule a manual transfer, record it paid (bank reference) or failed; audited |
 | POST | `/api/v1/admin/providers/:id/payout-account/verify` | ADMIN: mark the provider's default bank account verified; audited |
 | GET | `/api/v1/partner/payout-batches`, `/api/v1/partner/payout-batches/:id` | Own payout batches (read-only) |
-| GET / POST | `/api/v1/admin/admins` | ADMIN: admins / add one (returns a one-time setup link once); audited |
+| GET / POST | `/api/v1/admin/admins` | ADMIN: admins / add one (returns a one-time setup link once, and emails it); audited |
 | POST | `/api/v1/admin/admins/:id/setup-link`, `…/suspend`, `…/reactivate` | ADMIN: new setup link / suspend / reactivate; audited |
 | POST | `/api/v1/auth/admin-setup` | Invited admin sets a password with the setup link (no session) |
 | GET | `/api/v1/admin/listings`, `/api/v1/admin/listings/:id` | ADMIN: listings to review (type-rule hint) |
@@ -1050,7 +1050,8 @@ masked label. The database keeps batches, their transitions and their sums (`pay
   (never a password hash).
 - `POST /admin/admins {"email","fullName"}` → `201 { admin, setupLink: { setupPath, expiresAt } }`,
   `Cache-Control: no-store`. `setupPath` is `/admin-setup#token=…` (on the web origin); it works once
-  for 24 hours and is shown only in this response. Email in use: `409 EMAIL_TAKEN`.
+  for 24 hours and is shown only in this response. Since Phase 16 it is also emailed to the new
+  admin through the notification outbox (gap 37, ADR 0022). Email in use: `409 EMAIL_TAKEN`.
 - `POST /admin/admins/:id/setup-link` (only while no password is set; else `409 ADMIN_ALREADY_SET_UP`).
 - `POST /admin/admins/:id/suspend` (ends its sessions) and `…/reactivate`. Yourself:
   `409 ADMIN_SELF_LOCKOUT`; the last usable admin: `409 LAST_ADMIN` (also refused by the database).
@@ -1155,6 +1156,24 @@ Audit actions added: `listing.amenities.set`, `listing.photo.upload|reorder|dele
 Database guards (`reviews_*`, `review_photos_*`, `listing_photos_*` → `409
 REVIEW_OR_PHOTO_STATE_CONFLICT`) keep reviews immutable, hides and photo decisions final, files
 unchanged and removal final.
+
+## Notifications (Phase 16, ADR 0022)
+
+No endpoint: email and SMS are side effects of existing ones, written to the `notifications`
+outbox in the same transaction and sent by the worker (`npm run jobs:notifications[:watch]`). An
+API response never waits for Amazon SES or Sparrow SMS, and a provider outage never fails a
+request.
+
+| Endpoint | Queued when it commits |
+|---|---|
+| `POST /trips/:id/confirm` | For the pay-at-property items it confirms: `booking_confirmation` to the customer (email; SMS to a Nepali mobile number when known) and `partner_booking_alert` to each provider (email). Online items: nothing yet |
+| Any successful online payment (`…/payments/:paymentId/confirm`, `POST /payment-callbacks/:gateway`, `…/refresh`, the re-check jobs, the dev simulator) | `payment_receipt` email; `booking_confirmation` and `partner_booking_alert` for the items it fully paid |
+| Refund completed (`POST /admin/refund-requests/:id/execute` via Khalti, `…/complete`, the refund check) | `refund_processed` email |
+| `POST /admin/admins`, `POST /admin/admins/:id/setup-link` | `admin_setup_link` email (the link is erased from the row once it is sent) |
+
+Each event is queued once per recipient (a repeated call adds nothing). Partners' messages name
+the guest only; customers' messages never show commission. Outside production messages are only
+logged (the log adapter).
 
 ## Why the API is vertical-agnostic
 

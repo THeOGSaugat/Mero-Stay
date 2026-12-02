@@ -35,7 +35,7 @@ Verticals: **hotels/homestays, buses, guides, tours** (activities via the generi
 7. Payments (eSewa, Khalti), commission invoicing and provider payouts
 8. Customer, partner and admin dashboards
 9. Reviews and ratings (completed items only)
-10. Notifications (Sparrow SMS, Amazon SES)
+10. Notifications (Sparrow SMS, Amazon SES) — built in Phase 16 (outbox + worker, ADR 0022)
 
 ### Business decisions (details: `docs/product/requirements.md` §6)
 
@@ -227,6 +227,13 @@ mero-stay/
   item = full refund + commission waived + an append-only clawback deducted from later batches (never below
   zero; net = gross − commission − deductions). Settlement mismatches are computed; resolutions are notes.
   No `REFUND` rows in `payments`.
+- **Notifications (ADR 0022):** email (Amazon SES) and SMS (Sparrow SMS, Nepali mobiles only) go through the
+  `notifications` OUTBOX: events write rows in their own transaction (`modules/notifications/outbox.ts`; never send
+  from a request), one per event and recipient (`dedupe_key`). The worker (`jobs/notifications.ts`) claims due rows
+  with `FOR UPDATE SKIP LOCKED`, marks SENT only after the provider accepted, retries transient errors (5 attempts),
+  and erases sensitive payloads (setup links) once final (CHECK). Outside production the LOG adapter is always used:
+  no test, CI run or developer machine sends a real message. Production needs the SES/Sparrow settings or
+  `NOTIFICATIONS_MODE=log`.
 - **Reviews, amenities and photos (ADR 0021):** reviews only by the trip's customer once the service is over
   (Nepal time), one per item, 1–5 stars, immutable, auto-published; admins hide (final, audited); the rating is
   computed from PUBLISHED reviews when read. Review photos are private until an admin approves them. Amenities are
@@ -409,6 +416,7 @@ npm run test:integration     # integration tests: WIPES + migrates the TEST data
 npm run test:e2e             # build + Playwright: Phase 1 checks (uses the dev API read-only)
 E2E_DATABASE_URL=… npm run test:e2e:booking   # + booking journey on a DISPOSABLE database (never dev)
 npm run jobs:hold-release    # release abandoned inventory holds once (cron); :watch = every 60 s (dev runs it)
+npm run jobs:notifications   # send the email/SMS outbox once; :watch = every 15 s (dev runs it; locally only printed)
 npm run payment:sandbox-check -w @merostay/api   # OPT-IN: real eSewa UAT / Khalti sandbox (keys in apps/api/.env)
 ```
 
