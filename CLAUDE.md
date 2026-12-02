@@ -468,9 +468,14 @@ Before committing: `npm run format:check && npm run lint && npm run typecheck &&
   checklist: confirm Khalti's refund amount unit in the sandbox. 22 gaps open; **no launch blocker**. Gap 10
   (invoice numbering) still waits for the tax advisor. Roadmap (owner): 14 Cancellations & refunds, 15 Search
   UX, 16 Reviews, 17 Notifications, 18 Hardening.
-- **Phase 15, Reviews, amenities & listing photos:** on `phase/15-reviews-amenities-photos`, awaiting review (ADR
-  0021; Neon 333/333 on the second attempt, the first cut by the Mac sleeping). Owner decisions 2026-11-28: reviewable once the service is over, review photos approved by an admin, the
+- **Phase 15, Reviews, amenities & listing photos:** merged to `main`, tagged `v0.15.0` (CI green on `main` and the
+  tag; ADR 0021; Neon 333/333 on the second attempt, the first cut by the Mac sleeping). Owner decisions 2026-11-28: reviewable once the service is over, review photos approved by an admin, the
   proposed amenity lists, no image library (gap 42). No review/photo gap existed to close; residual gaps 42 (no
   resizing/re-encoding/CDN) and 43 (minimal review moderation). 24 gaps open; **no launch blocker**. Roadmap
   (owner): 15 Reviews, amenities & photos, 16 Search UX, 17 Notifications, 18 Hardening.
-- **Next:** Phase 16 only when the owner sends its prompt.
+- **Dev tooling after Phase 15 (owner requests 2026-12-02):** `v0.15.1` demo seed (`npm run db:seed` /
+  `db:seed:reset`, dev-only guard; README "Demo Data") and `v0.15.2` dev-only payment simulator
+  (`PAYMENT_SIMULATOR_ENABLED=true`, 404 otherwise; `docs/development/payments.md`). Both merged to `main`, CI green.
+- **Phase 16, Notifications (email + SMS):** in progress on `phase/16-notifications` (owner's brief 2026-12-02:
+  database outbox, Amazon SES + Sparrow SMS, logger adapter in dev/CI; closes gap 37). Roadmap (owner): 16
+  Notifications, then Search UX and Hardening.
