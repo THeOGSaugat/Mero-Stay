@@ -83,7 +83,10 @@ describe.skipIf(!local)("demo seed and reset", () => {
     expect(summary.payouts.PAID).toBeGreaterThanOrEqual(1);
     expect(summary.payouts.PENDING).toBeGreaterThanOrEqual(1);
     expect(summary.invoices).toBeGreaterThan(0);
-    const khalti = await prisma.payment.findFirstOrThrow({ where: { gateway: "khalti" } });
+    // The demo's own Khalti payment: other test files leave Khalti payments in this database too.
+    const khalti = await prisma.payment.findFirstOrThrow({
+      where: { gateway: "khalti", trip: { reference: "MS-DEMOANI3" } },
+    });
     expect(khalti.status).toBe("SUCCEEDED");
   });
 
