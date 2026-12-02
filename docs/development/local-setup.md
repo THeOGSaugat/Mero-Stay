@@ -68,7 +68,7 @@ npm run db:check
 
 # 5. Create the tables in your dev database, and (optionally) add sample data
 npm run db:migrate
-npm run db:seed        # sample providers, listings and two trips; refuses to run twice
+npm run db:seed        # demo data and logins (README "Demo Data"); needs DEMO_SEED_DATABASE_HOST
 
 # 6. Set up the separate TEST database (see "Test database" below)
 
@@ -128,7 +128,9 @@ invalid ones (without printing their values).
 | `npm run db:generate` | Regenerate the Prisma client after editing `schema.prisma` |
 | `npm run db:migrate` | Apply pending migrations to the dev database (`prisma migrate deploy`, direct URL) |
 | `npm run db:migrate:status` | Show which migrations are applied |
-| `npm run db:seed` | Insert sample data into the dev database (once) |
+| `npm run db:seed` | Add the demo data to the dev database (idempotent, guarded; README "Demo Data") |
+| `npm run db:seed:reset` | Remove the demo data only |
+| `npm run db:seed:sample` | Insert the older sample data (once) |
 | `npm run dev` | Start API (http://localhost:4000), web (http://localhost:3000) **and** the hold-release worker, with reload |
 | `npm run dev:api` / `npm run dev:web` | Start just one of them (no worker) |
 | `npm run jobs:hold-release` | Release inventory held by abandoned trips once, then exit |
@@ -208,7 +210,8 @@ before `npm start`. Details: [frontend.md](../architecture/frontend.md#tests).
 | Trip requests return `401` / `403 CSRF_TOKEN_INVALID` | Log in first (`POST /api/v1/auth/login`), keep the cookie, and send the `csrfToken` as `X-CSRF-Token` on writes. See [api.md](../architecture/api.md#authentication-adr-0006) |
 | `TEST_DATABASE_URL is not set` | Create the Neon `test` branch and `apps/api/.env.test` (see "Test database") |
 | `Refusing to run: TEST_DATABASE_URL points at the same database as DATABASE_URL` | Your test URL is your dev database. Use the `test` branch's connection string |
-| `db:seed`: `Sample data is already present` | Expected on a second run; nothing was changed |
+| `db:seed`: `Refusing to run: … is not a local database` | Set `DEMO_SEED_DATABASE_HOST` in `apps/api/.env` to your **dev** database's host or endpoint id |
+| `db:seed:sample`: `Sample data is already present` | Expected on a second run; nothing was changed |
 | Port 3000 or 4000 in use | Find the process: `lsof -nP -iTCP:3000 -sTCP:LISTEN`, then stop it |
 | `Invalid environment configuration: DATABASE_URL: is required` | Create `apps/api/.env` from its example |
 | `db:check`: `password authentication failed` | Wrong password in `DATABASE_URL`. Copy the string again from the Neon console (reset the role password there if needed) |

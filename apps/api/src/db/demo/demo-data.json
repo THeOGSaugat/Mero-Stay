@@ -1,0 +1,2221 @@
+{
+  "password": "Demo1234!Test",
+  "accounts": [
+    {
+      "email": "admin@merostay.test",
+      "fullName": "Demo Admin",
+      "role": "ADMIN",
+      "login": true
+    },
+    {
+      "email": "partner@merostay.test",
+      "fullName": "Suman Gurung",
+      "role": "PARTNER",
+      "login": true
+    },
+    {
+      "email": "customer@merostay.test",
+      "fullName": "Anita Shrestha",
+      "role": "CUSTOMER",
+      "login": true
+    },
+    {
+      "email": "demo-buses@merostay.test",
+      "fullName": "Dipak Thapa",
+      "role": "PARTNER",
+      "login": false
+    },
+    {
+      "email": "demo-guides@merostay.test",
+      "fullName": "Pemba Sherpa",
+      "role": "PARTNER",
+      "login": false
+    },
+    {
+      "email": "demo-tours@merostay.test",
+      "fullName": "Nirmala Rai",
+      "role": "PARTNER",
+      "login": false
+    },
+    {
+      "email": "demo-activities@merostay.test",
+      "fullName": "Kiran Magar",
+      "role": "PARTNER",
+      "login": false
+    },
+    {
+      "email": "demo-pending@merostay.test",
+      "fullName": "Bikash Tamang",
+      "role": "CUSTOMER",
+      "login": false
+    },
+    {
+      "email": "demo-traveller1@merostay.test",
+      "fullName": "Sita Rai",
+      "role": "CUSTOMER",
+      "login": false
+    },
+    {
+      "email": "demo-traveller2@merostay.test",
+      "fullName": "Ramesh Adhikari",
+      "role": "CUSTOMER",
+      "login": false
+    },
+    {
+      "email": "demo-traveller3@merostay.test",
+      "fullName": "Maya Lama",
+      "role": "CUSTOMER",
+      "login": false
+    },
+    {
+      "email": "demo-traveller4@merostay.test",
+      "fullName": "John Miller",
+      "role": "CUSTOMER",
+      "login": false
+    },
+    {
+      "email": "demo-traveller5@merostay.test",
+      "fullName": "Priya Sharma",
+      "role": "CUSTOMER",
+      "login": false
+    }
+  ],
+  "locations": [
+    {
+      "slug": "nepal",
+      "name": "Nepal",
+      "kind": "COUNTRY",
+      "parent": null
+    },
+    {
+      "slug": "koshi",
+      "name": "Koshi Province",
+      "kind": "PROVINCE",
+      "parent": "nepal"
+    },
+    {
+      "slug": "sunsari",
+      "name": "Sunsari",
+      "kind": "DISTRICT",
+      "parent": "koshi"
+    },
+    {
+      "slug": "inaruwa",
+      "name": "Inaruwa",
+      "kind": "MUNICIPALITY",
+      "parent": "sunsari"
+    },
+    {
+      "slug": "ilam",
+      "name": "Ilam",
+      "kind": "DISTRICT",
+      "parent": "koshi"
+    },
+    {
+      "slug": "shree-antu",
+      "name": "Shree Antu",
+      "kind": "AREA",
+      "parent": "ilam"
+    },
+    {
+      "slug": "solukhumbu",
+      "name": "Solukhumbu",
+      "kind": "DISTRICT",
+      "parent": "koshi"
+    },
+    {
+      "slug": "everest-base-camp",
+      "name": "Everest Base Camp",
+      "kind": "POINT_OF_INTEREST",
+      "parent": "solukhumbu"
+    },
+    {
+      "slug": "gandaki",
+      "name": "Gandaki Province",
+      "kind": "PROVINCE",
+      "parent": "nepal"
+    },
+    {
+      "slug": "kaski",
+      "name": "Kaski",
+      "kind": "DISTRICT",
+      "parent": "gandaki"
+    },
+    {
+      "slug": "pokhara",
+      "name": "Pokhara",
+      "kind": "MUNICIPALITY",
+      "parent": "kaski"
+    },
+    {
+      "slug": "lakeside-pokhara",
+      "name": "Lakeside",
+      "kind": "AREA",
+      "parent": "pokhara"
+    },
+    {
+      "slug": "sarangkot",
+      "name": "Sarangkot",
+      "kind": "AREA",
+      "parent": "pokhara"
+    },
+    {
+      "slug": "annapurna-base-camp",
+      "name": "Annapurna Base Camp",
+      "kind": "POINT_OF_INTEREST",
+      "parent": "kaski"
+    },
+    {
+      "slug": "myagdi",
+      "name": "Myagdi",
+      "kind": "DISTRICT",
+      "parent": "gandaki"
+    },
+    {
+      "slug": "poon-hill",
+      "name": "Poon Hill",
+      "kind": "POINT_OF_INTEREST",
+      "parent": "myagdi"
+    },
+    {
+      "slug": "mustang",
+      "name": "Mustang",
+      "kind": "DISTRICT",
+      "parent": "gandaki"
+    },
+    {
+      "slug": "bagmati",
+      "name": "Bagmati Province",
+      "kind": "PROVINCE",
+      "parent": "nepal"
+    },
+    {
+      "slug": "kathmandu-district",
+      "name": "Kathmandu District",
+      "kind": "DISTRICT",
+      "parent": "bagmati"
+    },
+    {
+      "slug": "kathmandu",
+      "name": "Kathmandu",
+      "kind": "MUNICIPALITY",
+      "parent": "kathmandu-district"
+    },
+    {
+      "slug": "thamel",
+      "name": "Thamel",
+      "kind": "AREA",
+      "parent": "kathmandu"
+    },
+    {
+      "slug": "durbar-marg",
+      "name": "Durbar Marg",
+      "kind": "AREA",
+      "parent": "kathmandu"
+    },
+    {
+      "slug": "bhaktapur",
+      "name": "Bhaktapur",
+      "kind": "DISTRICT",
+      "parent": "bagmati"
+    },
+    {
+      "slug": "nagarkot",
+      "name": "Nagarkot",
+      "kind": "AREA",
+      "parent": "bhaktapur"
+    },
+    {
+      "slug": "chitwan",
+      "name": "Chitwan",
+      "kind": "DISTRICT",
+      "parent": "bagmati"
+    },
+    {
+      "slug": "sauraha",
+      "name": "Sauraha",
+      "kind": "AREA",
+      "parent": "chitwan"
+    },
+    {
+      "slug": "rasuwa",
+      "name": "Rasuwa",
+      "kind": "DISTRICT",
+      "parent": "bagmati"
+    },
+    {
+      "slug": "langtang",
+      "name": "Langtang Valley",
+      "kind": "POINT_OF_INTEREST",
+      "parent": "rasuwa"
+    }
+  ],
+  "policies": {
+    "Free cancellation up to 48 hours": {
+      "name": "Free cancellation up to 48 hours",
+      "description": "Full refund up to 48 hours before check-in or the start.",
+      "rules": [
+        {
+          "minHoursBeforeStart": 48,
+          "refundBps": 10000
+        }
+      ]
+    },
+    "Non-refundable": {
+      "name": "Non-refundable",
+      "description": "No refund once booked.",
+      "nonRefundable": true
+    },
+    "Moderate: 72 h full, 24 h half": {
+      "name": "Moderate: 72 h full, 24 h half",
+      "description": "Full refund up to 72 hours before; half up to 24 hours before.",
+      "rules": [
+        {
+          "minHoursBeforeStart": 72,
+          "refundBps": 10000
+        },
+        {
+          "minHoursBeforeStart": 24,
+          "refundBps": 5000
+        }
+      ]
+    }
+  },
+  "providers": [
+    {
+      "key": "stays",
+      "ownerEmail": "partner@merostay.test",
+      "providerTypeCode": "hotel",
+      "name": "Himalayan Stays (Demo)",
+      "description": "Demo hotel group: lodges and resorts across Nepal.",
+      "bank": {
+        "bankName": "Nabil Bank",
+        "accountName": "Demo Account",
+        "accountNumber": "01000000001111"
+      },
+      "policies": [
+        "Free cancellation up to 48 hours",
+        "Non-refundable",
+        "Moderate: 72 h full, 24 h half"
+      ]
+    },
+    {
+      "key": "buses",
+      "ownerEmail": "demo-buses@merostay.test",
+      "providerTypeCode": "bus_operator",
+      "name": "Sajha Yatra Coaches (Demo)",
+      "description": "Demo tourist coach operator.",
+      "bank": {
+        "bankName": "Nabil Bank",
+        "accountName": "Demo Account",
+        "accountNumber": "01000000002222"
+      },
+      "policies": ["Free cancellation up to 48 hours"]
+    },
+    {
+      "key": "guides",
+      "ownerEmail": "demo-guides@merostay.test",
+      "providerTypeCode": "guide",
+      "name": "Himal Guides Collective (Demo)",
+      "description": "Demo licensed trekking and city guides.",
+      "bank": {
+        "bankName": "Nabil Bank",
+        "accountName": "Demo Account",
+        "accountNumber": "01000000003333"
+      },
+      "policies": ["Moderate: 72 h full, 24 h half"]
+    },
+    {
+      "key": "tours",
+      "ownerEmail": "demo-tours@merostay.test",
+      "providerTypeCode": "tour_operator",
+      "name": "Everest Trails Tours (Demo)",
+      "description": "Demo tour and trek operator.",
+      "bank": {
+        "bankName": "Nabil Bank",
+        "accountName": "Demo Account",
+        "accountNumber": "01000000004444"
+      },
+      "policies": ["Moderate: 72 h full, 24 h half"]
+    },
+    {
+      "key": "activities",
+      "ownerEmail": "demo-activities@merostay.test",
+      "providerTypeCode": "activity_operator",
+      "name": "Adventure Nepal (Demo)",
+      "description": "Demo adventure activity operator.",
+      "bank": {
+        "bankName": "Nabil Bank",
+        "accountName": "Demo Account",
+        "accountNumber": "01000000005555"
+      },
+      "policies": ["Non-refundable", "Free cancellation up to 48 hours"]
+    }
+  ],
+  "pendingProvider": {
+    "ownerEmail": "demo-pending@merostay.test",
+    "providerTypeCode": "tour_operator",
+    "legalName": "Mustang Horizon Treks Pvt. Ltd. (Demo)",
+    "displayName": "Mustang Horizon Treks (Demo)",
+    "description": "A demo business waiting for verification.",
+    "addressLine": "Jomsom, Mustang",
+    "panNumber": "600000001"
+  },
+  "listings": [
+    {
+      "slug": "demo-hotel-lakeside-backpackers",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Lakeside Backpackers Inn",
+      "location": "lakeside-pokhara",
+      "addressLine": "Lakeside Road, Pokhara-6",
+      "description": "Lakeside Backpackers Inn (Lakeside Road, Pokhara-6). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "150000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["wifi", "hot_water", "restaurant"],
+      "photos": ["pokhara-lake-boats.jpg", "hotel-room.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "GUESTHOUSE",
+        "starRating": 2,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-lakeside-backpackers-dorm",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-lakeside-backpackers",
+      "title": "Dorm Bed - Lakeside Backpackers Inn",
+      "location": "lakeside-pokhara",
+      "description": "Dorm Bed at Lakeside Backpackers Inn. Sleeps up to 1.",
+      "priceMinor": "150000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["wifi"],
+      "photos": ["pokhara-lake-boats.jpg"],
+      "capacity": 8,
+      "details": {
+        "maxAdults": 1,
+        "maxChildren": 1,
+        "bedType": "bunk",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-lakeside-backpackers-double",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-lakeside-backpackers",
+      "title": "Standard Double Room - Lakeside Backpackers Inn",
+      "location": "lakeside-pokhara",
+      "description": "Standard Double Room at Lakeside Backpackers Inn. Sleeps up to 2.",
+      "priceMinor": "320000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["hot_water"],
+      "photos": ["hotel-room.jpg"],
+      "capacity": 5,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "double",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-hotel-phewa-view-hotel",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Phewa View Hotel",
+      "location": "lakeside-pokhara",
+      "addressLine": "Baidam, Lakeside, Pokhara-6",
+      "description": "Phewa View Hotel (Baidam, Lakeside, Pokhara-6). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "450000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["wifi", "breakfast", "parking", "hot_water", "mountain_view"],
+      "photos": ["destination-pokhara.jpg", "lakeside-resort-pool.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "HOTEL",
+        "starRating": 3,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-phewa-view-hotel-standard",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-phewa-view-hotel",
+      "title": "Standard Room - Phewa View Hotel",
+      "location": "lakeside-pokhara",
+      "description": "Standard Room at Phewa View Hotel. Sleeps up to 2.",
+      "priceMinor": "450000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["hot_water"],
+      "photos": ["destination-pokhara.jpg"],
+      "capacity": 6,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "double",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-phewa-view-hotel-deluxe",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-phewa-view-hotel",
+      "title": "Deluxe Lake View Room - Phewa View Hotel",
+      "location": "lakeside-pokhara",
+      "description": "Deluxe Lake View Room at Phewa View Hotel. Sleeps up to 2.",
+      "priceMinor": "750000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["air_conditioning", "mountain_view"],
+      "photos": ["destination-pokhara.jpg"],
+      "capacity": 4,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "queen",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-phewa-view-hotel-suite",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-phewa-view-hotel",
+      "title": "Family Suite - Phewa View Hotel",
+      "location": "lakeside-pokhara",
+      "description": "Family Suite at Phewa View Hotel. Sleeps up to 4.",
+      "priceMinor": "1200000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["air_conditioning", "breakfast"],
+      "photos": ["destination-pokhara.jpg"],
+      "capacity": 2,
+      "details": {
+        "maxAdults": 4,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-hotel-annapurna-lake-resort",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Annapurna Lake Resort",
+      "location": "sarangkot",
+      "addressLine": "Sarangkot Road, Pokhara-18",
+      "description": "Annapurna Lake Resort (Sarangkot Road, Pokhara-18). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "1400000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "parking",
+        "pool",
+        "air_conditioning",
+        "hot_water",
+        "restaurant",
+        "mountain_view"
+      ],
+      "photos": ["lakeside-resort-pool.jpg", "hero-himalaya-temple.jpg", "himalayan-sunset.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "RESORT",
+        "starRating": 5,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-annapurna-lake-resort-deluxe",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-annapurna-lake-resort",
+      "title": "Deluxe Mountain Room - Annapurna Lake Resort",
+      "location": "sarangkot",
+      "description": "Deluxe Mountain Room at Annapurna Lake Resort. Sleeps up to 2.",
+      "priceMinor": "1400000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["mountain_view"],
+      "photos": ["lakeside-resort-pool.jpg"],
+      "capacity": 6,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-annapurna-lake-resort-villa",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-annapurna-lake-resort",
+      "title": "Private Pool Villa - Annapurna Lake Resort",
+      "location": "sarangkot",
+      "description": "Private Pool Villa at Annapurna Lake Resort. Sleeps up to 4.",
+      "priceMinor": "2800000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["pool"],
+      "photos": ["lakeside-resort-pool.jpg"],
+      "capacity": 2,
+      "details": {
+        "maxAdults": 4,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-annapurna-lake-resort-suite",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-annapurna-lake-resort",
+      "title": "Himalaya Suite - Annapurna Lake Resort",
+      "location": "sarangkot",
+      "description": "Himalaya Suite at Annapurna Lake Resort. Sleeps up to 3.",
+      "priceMinor": "2100000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning"],
+      "photos": ["hotel-room.jpg"],
+      "capacity": 3,
+      "details": {
+        "maxAdults": 3,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-hotel-thamel-courtyard",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Thamel Courtyard Hotel",
+      "location": "thamel",
+      "addressLine": "Jyatha Marg, Thamel, Kathmandu-26",
+      "description": "Thamel Courtyard Hotel (Jyatha Marg, Thamel, Kathmandu-26). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "400000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["wifi", "breakfast", "hot_water", "restaurant"],
+      "photos": ["kathmandu-heritage-temples.jpg", "hotel-room.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "HOTEL",
+        "starRating": 3,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-thamel-courtyard-standard",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-thamel-courtyard",
+      "title": "Standard Room - Thamel Courtyard Hotel",
+      "location": "thamel",
+      "description": "Standard Room at Thamel Courtyard Hotel. Sleeps up to 2.",
+      "priceMinor": "400000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["hot_water"],
+      "photos": ["kathmandu-heritage-temples.jpg"],
+      "capacity": 8,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "double",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-thamel-courtyard-deluxe",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-thamel-courtyard",
+      "title": "Deluxe Courtyard Room - Thamel Courtyard Hotel",
+      "location": "thamel",
+      "description": "Deluxe Courtyard Room at Thamel Courtyard Hotel. Sleeps up to 2.",
+      "priceMinor": "680000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["air_conditioning"],
+      "photos": ["kathmandu-heritage-temples.jpg"],
+      "capacity": 4,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "queen",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-hotel-durbar-heritage",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Durbar Heritage Hotel",
+      "location": "durbar-marg",
+      "addressLine": "Durbar Marg, Kathmandu-1",
+      "description": "Durbar Heritage Hotel (Durbar Marg, Kathmandu-1). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "850000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["wifi", "breakfast", "parking", "air_conditioning", "hot_water", "restaurant"],
+      "photos": ["destination-kathmandu.jpg", "boudhanath-stupa.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "HOTEL",
+        "starRating": 4,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-durbar-heritage-classic",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-durbar-heritage",
+      "title": "Classic Room - Durbar Heritage Hotel",
+      "location": "durbar-marg",
+      "description": "Classic Room at Durbar Heritage Hotel. Sleeps up to 2.",
+      "priceMinor": "850000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["air_conditioning"],
+      "photos": ["destination-kathmandu.jpg"],
+      "capacity": 6,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "queen",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-durbar-heritage-executive",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-durbar-heritage",
+      "title": "Executive Room - Durbar Heritage Hotel",
+      "location": "durbar-marg",
+      "description": "Executive Room at Durbar Heritage Hotel. Sleeps up to 2.",
+      "priceMinor": "1150000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["breakfast"],
+      "photos": ["destination-kathmandu.jpg"],
+      "capacity": 4,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-durbar-heritage-suite",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-durbar-heritage",
+      "title": "Heritage Suite - Durbar Heritage Hotel",
+      "location": "durbar-marg",
+      "description": "Heritage Suite at Durbar Heritage Hotel. Sleeps up to 3.",
+      "priceMinor": "1950000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["air_conditioning"],
+      "photos": ["destination-kathmandu.jpg"],
+      "capacity": 2,
+      "details": {
+        "maxAdults": 3,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-hotel-sauraha-jungle-lodge",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Sauraha Jungle Lodge",
+      "location": "sauraha",
+      "addressLine": "Rapti Riverside, Sauraha, Chitwan",
+      "description": "Sauraha Jungle Lodge (Rapti Riverside, Sauraha, Chitwan). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "520000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["wifi", "breakfast", "parking", "pool", "hot_water", "restaurant"],
+      "photos": ["destination-chitwan.jpg", "chitwan-wildlife.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "LODGE",
+        "starRating": 3,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-sauraha-jungle-lodge-cottage",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-sauraha-jungle-lodge",
+      "title": "Garden Cottage - Sauraha Jungle Lodge",
+      "location": "sauraha",
+      "description": "Garden Cottage at Sauraha Jungle Lodge. Sleeps up to 2.",
+      "priceMinor": "520000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["hot_water"],
+      "photos": ["destination-chitwan.jpg"],
+      "capacity": 6,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "double",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-sauraha-jungle-lodge-deluxe",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-sauraha-jungle-lodge",
+      "title": "Deluxe River Cottage - Sauraha Jungle Lodge",
+      "location": "sauraha",
+      "description": "Deluxe River Cottage at Sauraha Jungle Lodge. Sleeps up to 3.",
+      "priceMinor": "780000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning"],
+      "photos": ["hotel-room.jpg"],
+      "capacity": 3,
+      "details": {
+        "maxAdults": 3,
+        "maxChildren": 1,
+        "bedType": "queen",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-hotel-nagarkot-hilltop",
+      "provider": "stays",
+      "listingTypeCode": "hotel",
+      "title": "Nagarkot Hilltop Retreat",
+      "location": "nagarkot",
+      "addressLine": "Viewpoint Road, Nagarkot",
+      "description": "Nagarkot Hilltop Retreat (Viewpoint Road, Nagarkot). A demo property for testing MeroStay: comfortable rooms, friendly staff and easy access to local sights.",
+      "priceMinor": "480000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["wifi", "breakfast", "parking", "hot_water", "restaurant", "mountain_view"],
+      "photos": ["hill-village-terraces.jpg", "himalayan-sunset.jpg"],
+      "capacity": 0,
+      "details": {
+        "accommodationKind": "RESORT",
+        "starRating": 3,
+        "checkInTime": "14:00",
+        "checkOutTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-room-nagarkot-hilltop-hill",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-nagarkot-hilltop",
+      "title": "Hill View Room - Nagarkot Hilltop Retreat",
+      "location": "nagarkot",
+      "description": "Hill View Room at Nagarkot Hilltop Retreat. Sleeps up to 2.",
+      "priceMinor": "480000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["mountain_view"],
+      "photos": ["hill-village-terraces.jpg"],
+      "capacity": 6,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "double",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-nagarkot-hilltop-sunrise",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-nagarkot-hilltop",
+      "title": "Sunrise Balcony Room - Nagarkot Hilltop Retreat",
+      "location": "nagarkot",
+      "description": "Sunrise Balcony Room at Nagarkot Hilltop Retreat. Sleeps up to 2.",
+      "priceMinor": "690000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["mountain_view"],
+      "photos": ["hotel-room.jpg"],
+      "capacity": 3,
+      "details": {
+        "maxAdults": 2,
+        "maxChildren": 1,
+        "bedType": "queen",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-room-nagarkot-hilltop-suite",
+      "provider": "stays",
+      "listingTypeCode": "hotel_room",
+      "parent": "demo-hotel-nagarkot-hilltop",
+      "title": "Panorama Suite - Nagarkot Hilltop Retreat",
+      "location": "nagarkot",
+      "description": "Panorama Suite at Nagarkot Hilltop Retreat. Sleeps up to 4.",
+      "priceMinor": "1100000",
+      "serviceChargeRateBps": 1000,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["hot_water"],
+      "photos": ["hill-village-terraces.jpg"],
+      "capacity": 2,
+      "details": {
+        "maxAdults": 4,
+        "maxChildren": 1,
+        "bedType": "king",
+        "bedCount": 1
+      }
+    },
+    {
+      "slug": "demo-bus-ktm-pkr-am",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Kathmandu to Pokhara Morning Deluxe",
+      "location": "kathmandu",
+      "description": "Daily departure at 07:00 (Nepal time), about 7.0 hours. Demo route.",
+      "priceMinor": "140000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": [
+        "air_conditioning",
+        "wifi",
+        "phone_charging",
+        "reclining_seats",
+        "drinking_water"
+      ],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 35,
+      "details": {
+        "originLocationId": "kathmandu",
+        "destinationLocationId": "pokhara",
+        "departureTime": "07:00",
+        "durationMinutes": 420,
+        "busType": "Tourist deluxe AC",
+        "seatCapacity": 35,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-ktm-pkr-pm",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Kathmandu to Pokhara Evening Express",
+      "location": "kathmandu",
+      "description": "Daily departure at 19:30 (Nepal time), about 7.5 hours. Demo route.",
+      "priceMinor": "180000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning", "phone_charging", "reclining_seats"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 30,
+      "details": {
+        "originLocationId": "kathmandu",
+        "destinationLocationId": "pokhara",
+        "departureTime": "19:30",
+        "durationMinutes": 450,
+        "busType": "Tourist sofa",
+        "seatCapacity": 30,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-pkr-ktm-am",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Pokhara to Kathmandu Morning Deluxe",
+      "location": "pokhara",
+      "description": "Daily departure at 07:30 (Nepal time), about 7.0 hours. Demo route.",
+      "priceMinor": "140000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning", "wifi", "phone_charging", "reclining_seats"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 35,
+      "details": {
+        "originLocationId": "pokhara",
+        "destinationLocationId": "kathmandu",
+        "departureTime": "07:30",
+        "durationMinutes": 420,
+        "busType": "Tourist deluxe AC",
+        "seatCapacity": 35,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-pkr-ktm-pm",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Pokhara to Kathmandu Night Coach",
+      "location": "pokhara",
+      "description": "Daily departure at 20:00 (Nepal time), about 8.0 hours. Demo route.",
+      "priceMinor": "160000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["phone_charging", "reclining_seats", "drinking_water"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 28,
+      "details": {
+        "originLocationId": "pokhara",
+        "destinationLocationId": "kathmandu",
+        "departureTime": "20:00",
+        "durationMinutes": 480,
+        "busType": "Night sofa",
+        "seatCapacity": 28,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-inr-antu-am",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Inaruwa to Shree Antu Sunrise Coach",
+      "location": "inaruwa",
+      "description": "Daily departure at 05:30 (Nepal time), about 5.0 hours. Demo route.",
+      "priceMinor": "90000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["phone_charging", "drinking_water"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 25,
+      "details": {
+        "originLocationId": "inaruwa",
+        "destinationLocationId": "shree-antu",
+        "departureTime": "05:30",
+        "durationMinutes": 300,
+        "busType": "Hill coach",
+        "seatCapacity": 25,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-ktm-chitwan-am",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Kathmandu to Chitwan Tourist Coach",
+      "location": "kathmandu",
+      "description": "Daily departure at 07:15 (Nepal time), about 5.5 hours. Demo route.",
+      "priceMinor": "100000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning", "wifi", "reclining_seats"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 35,
+      "details": {
+        "originLocationId": "kathmandu",
+        "destinationLocationId": "sauraha",
+        "departureTime": "07:15",
+        "durationMinutes": 330,
+        "busType": "Tourist AC",
+        "seatCapacity": 35,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-chitwan-ktm-am",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Chitwan to Kathmandu Tourist Coach",
+      "location": "sauraha",
+      "description": "Daily departure at 09:30 (Nepal time), about 5.5 hours. Demo route.",
+      "priceMinor": "100000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning", "wifi", "reclining_seats"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 35,
+      "details": {
+        "originLocationId": "sauraha",
+        "destinationLocationId": "kathmandu",
+        "departureTime": "09:30",
+        "durationMinutes": 330,
+        "busType": "Tourist AC",
+        "seatCapacity": 35,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-ktm-nagarkot-pm",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Kathmandu to Nagarkot Sunset Shuttle",
+      "location": "kathmandu",
+      "description": "Daily departure at 15:00 (Nepal time), about 1.5 hours. Demo route.",
+      "priceMinor": "70000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["phone_charging", "drinking_water"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 18,
+      "details": {
+        "originLocationId": "kathmandu",
+        "destinationLocationId": "nagarkot",
+        "departureTime": "15:00",
+        "durationMinutes": 90,
+        "busType": "Mini coach",
+        "seatCapacity": 18,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-pkr-chitwan-am",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Pokhara to Chitwan Safari Coach",
+      "location": "pokhara",
+      "description": "Daily departure at 08:00 (Nepal time), about 5.0 hours. Demo route.",
+      "priceMinor": "110000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning", "wifi", "phone_charging", "reclining_seats"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 32,
+      "details": {
+        "originLocationId": "pokhara",
+        "destinationLocationId": "sauraha",
+        "departureTime": "08:00",
+        "durationMinutes": 300,
+        "busType": "Tourist AC",
+        "seatCapacity": 32,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-bus-ktm-chitwan-pm",
+      "provider": "buses",
+      "listingTypeCode": "bus_ticket",
+      "title": "Kathmandu to Chitwan Afternoon Coach",
+      "location": "kathmandu",
+      "description": "Daily departure at 13:00 (Nepal time), about 6.0 hours. Demo route.",
+      "priceMinor": "85000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Free cancellation up to 48 hours",
+      "amenities": ["air_conditioning", "phone_charging"],
+      "photos": ["tourist-bus.jpg"],
+      "capacity": 35,
+      "details": {
+        "originLocationId": "kathmandu",
+        "destinationLocationId": "sauraha",
+        "departureTime": "13:00",
+        "durationMinutes": 360,
+        "busType": "Standard AC",
+        "seatCapacity": 35,
+        "boardingPoint": "Tourist bus park"
+      }
+    },
+    {
+      "slug": "demo-guide-abc",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Annapurna Base Camp Trek Guide",
+      "location": "annapurna-base-camp",
+      "description": "A licensed guide with 9 years of experience. Demo profile.",
+      "priceMinor": "400000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "first_aid_trained", "trekking_gear"],
+      "photos": ["himalayan-trekker.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 9
+      },
+      "details": {
+        "languages": ["en", "ne", "hi"],
+        "regions": ["Annapurna"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-ebc",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Everest Base Camp Trek Guide",
+      "location": "everest-base-camp",
+      "description": "A licensed guide with 12 years of experience. Demo profile.",
+      "priceMinor": "450000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "first_aid_trained", "trekking_gear"],
+      "photos": ["trekking-group.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 12
+      },
+      "details": {
+        "languages": ["en", "ne"],
+        "regions": ["Khumbu"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-annapurna",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Annapurna Circuit Guide",
+      "location": "pokhara",
+      "description": "A licensed guide with 7 years of experience. Demo profile.",
+      "priceMinor": "380000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "first_aid_trained"],
+      "photos": ["destination-mustang.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 7
+      },
+      "details": {
+        "languages": ["en", "ne", "fr"],
+        "regions": ["Annapurna", "Mustang"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-langtang",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Langtang Valley Guide",
+      "location": "langtang",
+      "description": "A licensed guide with 6 years of experience. Demo profile.",
+      "priceMinor": "320000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "first_aid_trained", "trekking_gear"],
+      "photos": ["hill-village-terraces.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 6
+      },
+      "details": {
+        "languages": ["en", "ne"],
+        "regions": ["Langtang"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-pokhara-city",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Pokhara City and Lakes Guide",
+      "location": "pokhara",
+      "description": "A licensed guide with 4 years of experience. Demo profile.",
+      "priceMinor": "200000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "hotel_pickup"],
+      "photos": ["pokhara-lake-boats.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 4
+      },
+      "details": {
+        "languages": ["en", "ne", "hi", "zh"],
+        "regions": ["Pokhara"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-ktm-heritage",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Kathmandu Heritage Guide",
+      "location": "kathmandu",
+      "description": "A licensed guide with 10 years of experience. Demo profile.",
+      "priceMinor": "280000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "hotel_pickup", "own_transport"],
+      "photos": ["boudhanath-stupa.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 10
+      },
+      "details": {
+        "languages": ["en", "ne", "hi", "ja"],
+        "regions": ["Kathmandu Valley"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-chitwan-nature",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Chitwan Nature and Birding Guide",
+      "location": "sauraha",
+      "description": "A licensed guide with 8 years of experience. Demo profile.",
+      "priceMinor": "250000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "first_aid_trained", "own_transport"],
+      "photos": ["chitwan-wildlife.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 8
+      },
+      "details": {
+        "languages": ["en", "ne", "hi"],
+        "regions": ["Chitwan"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-guide-poon-hill",
+      "provider": "guides",
+      "listingTypeCode": "guide_service",
+      "title": "Poon Hill Trekking Guide",
+      "location": "poon-hill",
+      "description": "A licensed guide with 5 years of experience. Demo profile.",
+      "priceMinor": "260000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["licensed_guide", "trekking_gear"],
+      "photos": ["trekking-group.jpg"],
+      "capacity": 1,
+      "attributes": {
+        "experienceYears": 5
+      },
+      "details": {
+        "languages": ["en", "ne", "ko"],
+        "regions": ["Annapurna"],
+        "maxGroupSize": 8,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-tour-poon-hill",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Poon Hill Sunrise Trek (3 days)",
+      "location": "poon-hill",
+      "description": "Poon Hill Sunrise Trek (3 days): a demo itinerary with small groups.",
+      "priceMinor": "1850000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": [
+        "meals_included",
+        "accommodation_included",
+        "permits_included",
+        "guide_included"
+      ],
+      "photos": ["himalayan-sunset.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 3
+      },
+      "details": {
+        "durationDays": 3,
+        "difficulty": "EASY",
+        "maxGroupSize": 12,
+        "startTime": "07:00",
+        "maxAltitudeMeters": 3210
+      }
+    },
+    {
+      "slug": "demo-tour-ktm-heritage-walk",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Kathmandu Heritage Walk",
+      "location": "kathmandu",
+      "description": "Kathmandu Heritage Walk: a demo itinerary with small groups.",
+      "priceMinor": "250000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["guide_included"],
+      "photos": ["kathmandu-heritage-temples.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 1
+      },
+      "details": {
+        "durationDays": 1,
+        "difficulty": "EASY",
+        "maxGroupSize": 12,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-tour-chitwan-safari",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Chitwan Jungle Safari (2 days)",
+      "location": "sauraha",
+      "description": "Chitwan Jungle Safari (2 days): a demo itinerary with small groups.",
+      "priceMinor": "1250000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": [
+        "meals_included",
+        "accommodation_included",
+        "transport_included",
+        "permits_included",
+        "guide_included"
+      ],
+      "photos": ["chitwan-wildlife.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 2
+      },
+      "details": {
+        "durationDays": 2,
+        "difficulty": "EASY",
+        "maxGroupSize": 12,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-tour-abc",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Annapurna Base Camp Trek (7 days)",
+      "location": "annapurna-base-camp",
+      "description": "Annapurna Base Camp Trek (7 days): a demo itinerary with small groups.",
+      "priceMinor": "5200000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": [
+        "meals_included",
+        "accommodation_included",
+        "transport_included",
+        "permits_included",
+        "guide_included"
+      ],
+      "photos": ["himalayan-trekker.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 7
+      },
+      "details": {
+        "durationDays": 7,
+        "difficulty": "CHALLENGING",
+        "maxGroupSize": 12,
+        "startTime": "07:00",
+        "maxAltitudeMeters": 4130
+      }
+    },
+    {
+      "slug": "demo-tour-ebc",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Everest Base Camp Trek (12 days)",
+      "location": "everest-base-camp",
+      "description": "Everest Base Camp Trek (12 days): a demo itinerary with small groups.",
+      "priceMinor": "12500000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": [
+        "meals_included",
+        "accommodation_included",
+        "permits_included",
+        "guide_included"
+      ],
+      "photos": ["trekking-group.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 12
+      },
+      "details": {
+        "durationDays": 12,
+        "difficulty": "STRENUOUS",
+        "maxGroupSize": 12,
+        "startTime": "07:00",
+        "maxAltitudeMeters": 5545
+      }
+    },
+    {
+      "slug": "demo-tour-langtang",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Langtang Valley Trek (7 days)",
+      "location": "langtang",
+      "description": "Langtang Valley Trek (7 days): a demo itinerary with small groups.",
+      "priceMinor": "4800000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": [
+        "meals_included",
+        "accommodation_included",
+        "permits_included",
+        "guide_included"
+      ],
+      "photos": ["hill-village-terraces.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 7
+      },
+      "details": {
+        "durationDays": 7,
+        "difficulty": "MODERATE",
+        "maxGroupSize": 12,
+        "startTime": "07:00",
+        "maxAltitudeMeters": 4984
+      }
+    },
+    {
+      "slug": "demo-tour-bhaktapur",
+      "provider": "tours",
+      "listingTypeCode": "tour",
+      "title": "Bhaktapur Durbar Square Tour",
+      "location": "bhaktapur",
+      "description": "Bhaktapur Durbar Square Tour: a demo itinerary with small groups.",
+      "priceMinor": "350000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Moderate: 72 h full, 24 h half",
+      "amenities": ["transport_included", "guide_included"],
+      "photos": ["cultural-dancer.jpg"],
+      "capacity": 12,
+      "attributes": {
+        "durationDays": 1
+      },
+      "details": {
+        "durationDays": 1,
+        "difficulty": "EASY",
+        "maxGroupSize": 12,
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-activity-paragliding",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Paragliding over Phewa Lake",
+      "location": "sarangkot",
+      "description": "Paragliding over Phewa Lake: a demo activity with certified instructors.",
+      "priceMinor": "850000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": [
+        "equipment_included",
+        "hotel_pickup",
+        "insurance_included",
+        "photos_video",
+        "beginner_friendly"
+      ],
+      "photos": ["pokhara-paragliding.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 30
+      },
+      "details": {
+        "startTime": "09:00"
+      }
+    },
+    {
+      "slug": "demo-activity-bungee",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Bungee Jumping, Pokhara",
+      "location": "pokhara",
+      "description": "Bungee Jumping, Pokhara: a demo activity with certified instructors.",
+      "priceMinor": "750000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["equipment_included", "insurance_included", "photos_video"],
+      "photos": ["destination-pokhara.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 20
+      },
+      "details": {
+        "startTime": "10:00"
+      }
+    },
+    {
+      "slug": "demo-activity-zipline",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Sarangkot Zip-lining",
+      "location": "sarangkot",
+      "description": "Sarangkot Zip-lining: a demo activity with certified instructors.",
+      "priceMinor": "650000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["equipment_included", "hotel_pickup", "beginner_friendly"],
+      "photos": ["himalayan-sunset.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 15
+      },
+      "details": {
+        "startTime": "11:00"
+      }
+    },
+    {
+      "slug": "demo-activity-rafting",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Trishuli White Water Rafting",
+      "location": "kathmandu",
+      "description": "Trishuli White Water Rafting: a demo activity with certified instructors.",
+      "priceMinor": "450000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["equipment_included", "insurance_included", "beginner_friendly"],
+      "photos": ["whitewater-rafting.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 240
+      },
+      "details": {
+        "startTime": "07:30"
+      }
+    },
+    {
+      "slug": "demo-activity-mountain-flight",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Everest Mountain Flight",
+      "location": "kathmandu",
+      "description": "Everest Mountain Flight: a demo activity with certified instructors.",
+      "priceMinor": "2400000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["hotel_pickup", "insurance_included"],
+      "photos": ["hero-himalaya-temple.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 60
+      },
+      "details": {
+        "startTime": "06:30"
+      }
+    },
+    {
+      "slug": "demo-activity-canyoning",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Jalbire Canyoning Day",
+      "location": "kathmandu",
+      "description": "Jalbire Canyoning Day: a demo activity with certified instructors.",
+      "priceMinor": "600000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["equipment_included", "hotel_pickup", "insurance_included"],
+      "photos": ["whitewater-rafting.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 360
+      },
+      "details": {
+        "startTime": "07:00"
+      }
+    },
+    {
+      "slug": "demo-activity-ultralight",
+      "provider": "activities",
+      "listingTypeCode": "activity",
+      "title": "Pokhara Ultralight Flight",
+      "location": "pokhara",
+      "description": "Pokhara Ultralight Flight: a demo activity with certified instructors.",
+      "priceMinor": "1350000",
+      "serviceChargeRateBps": 0,
+      "taxRateBps": 1300,
+      "policy": "Non-refundable",
+      "amenities": ["insurance_included", "photos_video", "beginner_friendly"],
+      "photos": ["pokhara-paragliding.jpg"],
+      "capacity": 10,
+      "attributes": {
+        "durationMinutes": 30
+      },
+      "details": {
+        "startTime": "08:00"
+      }
+    }
+  ],
+  "bookings": [
+    {
+      "reference": "MS-DEMOANI1",
+      "customer": "customer@merostay.test",
+      "items": [
+        {
+          "listing": "demo-room-phewa-view-hotel-deluxe",
+          "daysAgo": 45,
+          "nights": 2,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Wonderful lake view",
+            "body": "Spotless room, warm staff and a great breakfast. We will be back."
+          }
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOANI2",
+      "customer": "customer@merostay.test",
+      "items": [
+        {
+          "listing": "demo-room-thamel-courtyard-deluxe",
+          "daysAgo": -14,
+          "nights": 2,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOANI3",
+      "customer": "customer@merostay.test",
+      "gateway": "khalti",
+      "items": [
+        {
+          "listing": "demo-room-annapurna-lake-resort-deluxe",
+          "daysAgo": 8,
+          "nights": 2,
+          "quantity": 1,
+          "paymentMethod": "online",
+          "settle": true
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOTRV1",
+      "customer": "demo-traveller1@merostay.test",
+      "items": [
+        {
+          "listing": "demo-room-lakeside-backpackers-double",
+          "daysAgo": 42,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Great value",
+            "body": "Clean and cheerful, two minutes from the lake."
+          }
+        },
+        {
+          "listing": "demo-room-phewa-view-hotel-standard",
+          "daysAgo": 69,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Comfortable stay",
+            "body": "Good beds and a friendly front desk."
+          }
+        },
+        {
+          "listing": "demo-room-annapurna-lake-resort-villa",
+          "daysAgo": 41,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Pure luxury",
+            "body": "The pool villa and the mountain view were unforgettable."
+          }
+        },
+        {
+          "listing": "demo-room-thamel-courtyard-standard",
+          "daysAgo": 68,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 3,
+            "title": "Central but lively",
+            "body": "Perfect location; a little noisy at night."
+          }
+        },
+        {
+          "listing": "demo-room-durbar-heritage-classic",
+          "daysAgo": 40,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Elegant",
+            "body": "Beautiful rooms and excellent service."
+          }
+        },
+        {
+          "listing": "demo-room-sauraha-jungle-lodge-cottage",
+          "daysAgo": 67,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Close to nature",
+            "body": "Heard the birds every morning."
+          }
+        },
+        {
+          "listing": "demo-room-nagarkot-hilltop-hill",
+          "daysAgo": 39,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Sunrise dream",
+            "body": "Clear view of the Himalaya from bed."
+          }
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOTRV2",
+      "customer": "demo-traveller2@merostay.test",
+      "items": [
+        {
+          "listing": "demo-room-lakeside-backpackers-dorm",
+          "daysAgo": 66,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 3,
+            "title": "Fine for a night",
+            "body": "Basic but friendly; hot water in the mornings."
+          }
+        },
+        {
+          "listing": "demo-room-phewa-view-hotel-suite",
+          "daysAgo": 38,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Perfect for family",
+            "body": "Lots of space and a lovely balcony."
+          }
+        },
+        {
+          "listing": "demo-room-thamel-courtyard-deluxe",
+          "daysAgo": 65,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Quiet courtyard",
+            "body": "A calm corner in busy Thamel."
+          }
+        },
+        {
+          "listing": "demo-room-durbar-heritage-executive",
+          "daysAgo": 37,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Business friendly",
+            "body": "Fast Wi-Fi and good breakfast."
+          }
+        },
+        {
+          "listing": "demo-room-sauraha-jungle-lodge-deluxe",
+          "daysAgo": 64,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Rapti at sunset",
+            "body": "Magical evenings by the river."
+          }
+        },
+        {
+          "listing": "demo-room-nagarkot-hilltop-sunrise",
+          "daysAgo": 36,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Lovely balcony",
+            "body": "Cold at night, but cosy blankets."
+          }
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOTRV3",
+      "customer": "demo-traveller3@merostay.test",
+      "items": [
+        {
+          "listing": "demo-room-lakeside-backpackers-double",
+          "daysAgo": 63,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Loved the hosts",
+            "body": "They helped us plan our trek."
+          }
+        },
+        {
+          "listing": "demo-room-annapurna-lake-resort-suite",
+          "daysAgo": 35,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Beautiful resort",
+            "body": "Great pool; dinner was a little slow."
+          }
+        },
+        {
+          "listing": "demo-room-durbar-heritage-suite",
+          "daysAgo": 62,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Heritage charm",
+            "body": "Gorgeous woodwork and very comfortable."
+          }
+        },
+        {
+          "listing": "demo-room-sauraha-jungle-lodge-cottage",
+          "daysAgo": 34,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 3,
+            "title": "Simple and green",
+            "body": "Nice garden, shower pressure was weak."
+          }
+        },
+        {
+          "listing": "demo-room-nagarkot-hilltop-suite",
+          "daysAgo": 61,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Panorama indeed",
+            "body": "Worth every rupee."
+          }
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOTRV4",
+      "customer": "demo-traveller4@merostay.test",
+      "items": [
+        {
+          "listing": "demo-room-phewa-view-hotel-deluxe",
+          "daysAgo": 33,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Great location",
+            "body": "Walkable to restaurants and boats."
+          }
+        },
+        {
+          "listing": "demo-room-annapurna-lake-resort-deluxe",
+          "daysAgo": 60,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Exceptional",
+            "body": "Best stay of our trip."
+          }
+        },
+        {
+          "listing": "demo-room-thamel-courtyard-standard",
+          "daysAgo": 32,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Great base",
+            "body": "Helpful staff and a comfortable bed."
+          }
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOPAY1",
+      "customer": "demo-traveller5@merostay.test",
+      "gateway": "simulated",
+      "items": [
+        {
+          "listing": "demo-room-durbar-heritage-classic",
+          "daysAgo": 66,
+          "nights": 2,
+          "quantity": 1,
+          "paymentMethod": "online",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Smooth stay",
+            "body": "Easy online payment and a nice room."
+          }
+        },
+        {
+          "listing": "demo-room-phewa-view-hotel-standard",
+          "daysAgo": 62,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "online",
+          "settle": true
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOPAY2",
+      "customer": "demo-traveller5@merostay.test",
+      "gateway": "simulated",
+      "items": [
+        {
+          "listing": "demo-room-nagarkot-hilltop-hill",
+          "daysAgo": 36,
+          "nights": 2,
+          "quantity": 1,
+          "paymentMethod": "online",
+          "settle": true
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOOTH1",
+      "customer": "demo-traveller3@merostay.test",
+      "items": [
+        {
+          "listing": "demo-bus-ktm-pkr-am",
+          "daysAgo": 28,
+          "nights": 1,
+          "quantity": 2,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "On time",
+            "body": "Comfortable seats and punctual departure."
+          }
+        },
+        {
+          "listing": "demo-guide-abc",
+          "daysAgo": 40,
+          "nights": 3,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Superb guide",
+            "body": "Knew every teahouse and kept us safe."
+          }
+        },
+        {
+          "listing": "demo-tour-chitwan-safari",
+          "daysAgo": 25,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Saw a rhino!",
+            "body": "Brilliant safari with patient guides."
+          }
+        },
+        {
+          "listing": "demo-activity-paragliding",
+          "daysAgo": 18,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 5,
+            "title": "Flying!",
+            "body": "The highlight of Pokhara."
+          }
+        }
+      ]
+    },
+    {
+      "reference": "MS-DEMOOTH2",
+      "customer": "demo-traveller4@merostay.test",
+      "items": [
+        {
+          "listing": "demo-bus-pkr-ktm-am",
+          "daysAgo": 22,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 3,
+            "title": "Okay ride",
+            "body": "Traffic made it long, bus was fine."
+          }
+        },
+        {
+          "listing": "demo-tour-poon-hill",
+          "daysAgo": 33,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Great first trek",
+            "body": "Gentle pace and a stunning sunrise."
+          }
+        },
+        {
+          "listing": "demo-guide-ktm-heritage",
+          "daysAgo": 30,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": true,
+          "review": {
+            "rating": 4,
+            "title": "Rich history",
+            "body": "Great stories at every temple."
+          }
+        },
+        {
+          "listing": "demo-activity-rafting",
+          "daysAgo": 15,
+          "nights": 1,
+          "quantity": 1,
+          "paymentMethod": "pay_at_property",
+          "settle": false,
+          "review": {
+            "rating": 4,
+            "title": "Splashy fun",
+            "body": "Exciting rapids, friendly crew."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -35,9 +35,62 @@ npm run db:check       # verify the Neon connection
 npm run dev            # API → http://localhost:4000, web → http://localhost:3000
 ```
 
+Demo data and logins for trying it out: [Demo Data](#demo-data-dev-only).
+
 Tests: `npm test` · `npm run test:integration` · `npm run test:e2e`
 
 Full guide, including troubleshooting: [docs/development/local-setup.md](docs/development/local-setup.md)
+
+## Demo Data (dev only)
+
+Realistic sample data for looking at the site: **never for production**. The accounts have a
+published password.
+
+```bash
+# 1. once: name your DEV database in apps/api/.env (its host or Neon endpoint id, never production)
+#    DEMO_SEED_DATABASE_HOST=ep-your-dev-endpoint
+npm run db:migrate
+npm run db:seed          # add the demo data (safe to repeat: adds only what is missing)
+npm run db:seed:reset    # remove the demo data, and only the demo data
+```
+
+### Demo accounts (dev only)
+
+| Email | Password | Role | What you see |
+|---|---|---|---|
+| `admin@merostay.test` | `Demo1234!Test` | Admin | All providers, one waiting for verification, payouts, audit log, reviews |
+| `partner@merostay.test` | `Demo1234!Test` | Partner | 7 hotels with 18 room types, bookings, commission invoices, payouts, reviews |
+| `customer@merostay.test` | `Demo1234!Test` | Customer | 3 bookings: one reviewed, one upcoming (pay at property), one paid online and waiting for your review |
+
+### What is created
+
+| What | Count |
+|---|---|
+| Hotels (Pokhara 3, Kathmandu 2, Chitwan 1, Nagarkot 1), each with 2–3 room types | 7 + 18 rooms |
+| Bus departures on 7 routes | 10 |
+| Guides | 8 |
+| Tours | 7 |
+| Activities | 7 |
+| Listing photos (the web app's illustrative images, with "Illustrative demo photo" on them) | 65 |
+| Bookings (trips), published reviews (3–4 per hotel), commission invoices, payouts (older months paid, the newest to schedule) | 11 trips, 31 reviews |
+| One business waiting for verification, with its documents | 1 |
+
+Availability covers the next 30 days; run `npm run db:seed` again to extend it. The other demo
+accounts (`demo-…@merostay.test`: the other businesses and reviewers) cannot log in.
+
+**Safety.** Both commands refuse to run when `NODE_ENV` or `PAYMENT_MODE` is `production`, and
+against any database that is not local or not named in `DEMO_SEED_DATABASE_HOST`.
+
+**Reset.** The database refuses to delete money, review, photo and audit history, so the reset
+pauses those guard triggers inside one transaction and deletes only the demo accounts' data (any
+error rolls everything back). It refuses, changing nothing, if one of your own accounts booked a
+demo listing; a demo account that other data refers to (an admin action on a real listing) is
+kept and reported. Locations stay.
+
+**Notes.** Search lists rooms, not hotel buildings, so "Pokhara" shows the rooms of its 3 hotels
+(and other demo listings there). Photos are stored on the machine that ran the seed
+(`apps/api/.storage`). The "Khalti" payment was made against a local fake gateway: refunding it
+through the real Khalti sandbox will fail. The older sample data is `npm run db:seed:sample`.
 
 ## Deployment notes
 
