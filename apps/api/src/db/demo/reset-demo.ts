@@ -223,6 +223,10 @@ export async function resetDemoData(options: {
         where: { OR: [{ tripId: { in: tripIds } }, { providerId: { in: providerIds } }] },
       });
       await tx.payout.deleteMany({ where: { id: { in: payoutIds } } });
+      // Outbox rows about demo trips or to demo accounts (Phase 16).
+      await tx.notification.deleteMany({
+        where: { OR: [{ tripId: { in: tripIds } }, { userId: { in: userIds } }] },
+      });
       await tx.trip.deleteMany({ where: { id: { in: tripIds } } });
       await tx.listingPhoto.deleteMany({ where: { listingId: { in: listingIds } } });
       await tx.inventorySlot.deleteMany({ where: { listingId: { in: listingIds } } });

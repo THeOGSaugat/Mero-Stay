@@ -621,6 +621,14 @@ describe("eSewa has no refund API: refunded by hand, then recorded", () => {
     });
     expect(JSON.stringify(audit?.after)).not.toContain("ESEWA-REF-778899");
     expect(audit?.actorUserId).toBe(admin.userId);
+    // Phase 16 (ADR 0022): the customer's "refund sent" email is queued once, without the
+    // bank-style reference, even though "complete" was called again.
+    const emails = await prisma.notification.findMany({
+      where: { template: "refund_processed", dedupeKey: `refund_processed:${refundId}` },
+    });
+    expect(emails.map((n) => [n.channel, n.status])).toEqual([["EMAIL", "PENDING"]]);
+    expect(emails[0]!.payload).toMatchObject({ refundId, amountMinor: "435050", gateway: "esewa" });
+    expect(JSON.stringify(emails[0]!.payload)).not.toContain("ESEWA-REF-778899");
   });
 });
 

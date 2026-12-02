@@ -11,14 +11,16 @@ import { uuidSchema } from "../../lib/validation.js";
 import { recordAudit, type AuditContext } from "../audit/audit.js";
 import { emailSchema, newPasswordSchema } from "../auth/auth.schemas.js";
 import { hashPassword } from "../auth/password.js";
+import { queueAdminSetupLink } from "../notifications/outbox.js";
 
 /**
  * Admin accounts (Phase 12, gap 9, ADR 0018).
  *
  * - An admin creates another admin (email + name). The new account has NO password: the response
  *   carries a one-time setup link (random 32 bytes, only its SHA-256 stored, 24 h), shown once.
- *   With no email system yet (Notifications phase), the creating admin hands the link over out of
- *   band. Nobody ever chooses or sees another person's password.
+ *   Since Phase 16 (gap 37, ADR 0022) the link is also emailed to the new admin through the
+ *   notification outbox; the creating admin still sees it once as a fallback (owner decision
+ *   2026-12-02). Nobody ever chooses or sees another person's password.
  * - Admins are suspended and reactivated, never deleted. You cannot suspend yourself, and the last
  *   usable admin (active + password) can never be suspended; the database repeats that rule and
  *   admin changes are serialised by an advisory lock, so two admins cannot suspend each other at
@@ -102,10 +104,20 @@ export function createAdminAccountsService({
     });
     const token = randomBytes(32).toString("base64url");
     const expiresAt = new Date(at.getTime() + ADMIN_SETUP_TTL_MS);
-    await tx.adminSetupToken.create({
+    const row = await tx.adminSetupToken.create({
       data: { userId, tokenHash: hashToken(token), expiresAt, createdById, createdAt: at },
+      select: { id: true, user: { select: { email: true, fullName: true } } },
     });
-    return { setupPath: `/admin-setup#token=${token}`, expiresAt };
+    const link = { setupPath: `/admin-setup#token=${token}`, expiresAt };
+    // Gap 37 (ADR 0022): the link is also emailed; the outbox row holds it only until it is sent.
+    await queueAdminSetupLink(tx, {
+      userId,
+      email: row.user.email,
+      fullName: row.user.fullName,
+      tokenId: row.id,
+      ...link,
+    });
+    return link;
   }
 
   async function list(): Promise<AdminView[]> {

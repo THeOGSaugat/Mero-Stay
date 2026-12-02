@@ -1402,7 +1402,8 @@ enum NotificationChannel {
 }
 
 enum NotificationStatus {
-  QUEUED
+  PENDING
+  PROCESSING
   SENT
   DELIVERED
   FAILED
@@ -1410,28 +1411,44 @@ enum NotificationStatus {
   @@map("notification_status")
 }
 
-/// Outbound SMS/email record (Sparrow SMS, Amazon SES). `provider` is text so adding one needs no migration.
+/// The notification OUTBOX (Phase 16, ADR 0022): email (Amazon SES) and SMS (Sparrow SMS). Rows are
+/// written in the same transaction as the business change and sent by the worker
+/// (src/jobs/notifications.ts), which claims due PENDING rows with FOR UPDATE SKIP LOCKED.
+/// `provider` (the adapter that sent it: ses, sparrow, log) is text so adding one needs no migration.
 model Notification {
   id                String              @id @default(uuid()) @db.Uuid
   userId            String?             @map("user_id") @db.Uuid
   tripId            String?             @map("trip_id") @db.Uuid
   channel           NotificationChannel
-  provider          String
+  provider          String?
+  /// Email address, or phone number in E.164 (+977…).
   recipient         String
   template          String
+  /// What the template needs, snapshotted when the event happened.
   payload           Json                @default("{}")
-  status            NotificationStatus  @default(QUEUED)
+  status            NotificationStatus  @default(PENDING)
+  /// Send attempts so far (incremented when a worker claims the row).
+  attempts          Int                 @default(0)
+  /// A PENDING row is sent once this time has passed (retries wait longer each time).
+  nextAttemptAt     DateTime            @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  /// When a worker claimed it (PROCESSING); a stale claim is taken back after a timeout.
+  lockedAt          DateTime?           @map("locked_at") @db.Timestamptz(3)
+  /// One row per event and recipient (writing the same event twice adds nothing).
+  dedupeKey         String?             @unique @map("dedupe_key")
+  /// The payload holds a secret (admin setup link): erased once the row is final (a CHECK).
+  sensitive         Boolean             @default(false)
   providerMessageId String?             @map("provider_message_id")
   errorMessage      String?             @map("error_message")
   sentAt            DateTime?           @map("sent_at") @db.Timestamptz(3)
   createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user User? @relation(fields: [userId], references: [id])
   trip Trip? @relation(fields: [tripId], references: [id])
 
   @@index([userId])
   @@index([tripId])
-  @@index([status])
+  @@index([status, nextAttemptAt])
   @@map("notifications")
 }
 
