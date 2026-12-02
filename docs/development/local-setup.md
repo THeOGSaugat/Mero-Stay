@@ -109,6 +109,7 @@ Safety: the tests read **only** `TEST_DATABASE_URL`, never `DATABASE_URL`; they 
 | `apps/api/.env` | `SESSION_TTL_HOURS` | *Optional.* Session lifetime in hours (default 168 = 7 days) |
 | `apps/api/.env` | `SESSION_COOKIE_SECURE` | *Optional.* HTTPS-only cookie. Default `true` in production (where `false` is refused), `false` locally |
 | `apps/api/.env` | `PAYMENT_GATEWAYS` | *Optional locally, required in production.* Comma list: `esewa`, `khalti`, `simulated` (test mode; refused in production). Unset = online payment endpoints return 503 (ADR 0017). The old `PAYMENT_GATEWAY` is refused |
+| `apps/api/.env` | `PAYMENT_SIMULATOR_ENABLED` | *Optional, dev only.* `true` turns on the checkout's "🧪 Simulate successful payment (dev only)" button ([payments.md](payments.md#the-dev-payment-simulator)). Default `false`; ignored (404) when `NODE_ENV=production` |
 | `apps/api/.env` | `PAYMENT_MODE` | *Optional.* `uat` (default: eSewa UAT / Khalti sandbox URLs) or `production` (required in production) |
 | `apps/api/.env` | `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY` | Required when `esewa` is listed. Sandbox values: [payments.md](payments.md). Never commit real ones |
 | `apps/api/.env` | `KHALTI_SECRET_KEY` | Required when `khalti` is listed (test key from test-admin.khalti.com). Never commit it |
@@ -155,6 +156,8 @@ it on a schedule; its behaviour is covered by `src/jobs/*.test.ts`.
 
 ### Trying payments locally
 
+Quickest in the browser: `PAYMENT_SIMULATOR_ENABLED=true` and the trip page's "🧪 Simulate successful
+payment (dev only)" button ([payments.md](payments.md#the-dev-payment-simulator)).
 eSewa and Khalti (local fakes or the real sandbox): [payments.md](payments.md). The simulated
 gateway: set `PAYMENT_GATEWAYS=simulated` in `apps/api/.env`, confirm a trip with online items, then
 `POST /api/v1/trips/:id/payments/intent` with `{"gateway": "simulated"}` and

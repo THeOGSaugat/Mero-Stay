@@ -94,6 +94,11 @@ const envSchema = z
     ),
     /** Gateway environment: "uat" (eSewa UAT, Khalti sandbox; no real money) or "production". */
     PAYMENT_MODE: z.preprocess(emptyAsUndefined, z.enum(["uat", "production"]).optional()),
+    /**
+     * DEV ONLY: "true" turns on POST /api/v1/dev/payments/simulate-success, which marks a trip's
+     * online items paid without a gateway (see paymentSimulatorEnabled). Ignored in production.
+     */
+    PAYMENT_SIMULATOR_ENABLED: z.preprocess(emptyAsUndefined, z.enum(["true", "false"]).optional()),
     /** eSewa merchant (product) code, e.g. EPAYTEST in UAT. */
     ESEWA_PRODUCT_CODE: z.preprocess(
       emptyAsUndefined,
@@ -436,6 +441,17 @@ export function storageConfigFromEnv(env: Env): StorageConfig {
     };
   }
   return { driver: "local", directory: env.STORAGE_LOCAL_DIR ?? DEFAULT_LOCAL_STORAGE_DIR };
+}
+
+/**
+ * The dev-only payment simulator is on ONLY when NODE_ENV is not production AND
+ * PAYMENT_SIMULATOR_ENABLED is exactly "true". Anything else: its endpoints do not exist (404).
+ */
+export function paymentSimulatorEnabled(env: {
+  NODE_ENV: string;
+  PAYMENT_SIMULATOR_ENABLED?: "true" | "false" | undefined;
+}): boolean {
+  return env.NODE_ENV !== "production" && env.PAYMENT_SIMULATOR_ENABLED === "true";
 }
 
 /**
