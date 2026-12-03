@@ -1,3 +1,4 @@
+import { queueRefundCompleted } from "../notifications/outbox.js";
 import { z } from "zod";
 import type {
   PaymentReconciliation,
@@ -623,6 +624,8 @@ export function createRefundsService({
         data: { refundedMinor: refunded, paymentStatus: status },
       });
     }
+    // Outbox (ADR 0022): the customer is told the money is on its way back.
+    await queueRefundCompleted(tx, refund.id);
     await audit(tx, ctx, `refund_request.complete.${how}`, refund, {
       status: "COMPLETED",
       // A bank-style reference is shown masked in the audit (never needed in full there).

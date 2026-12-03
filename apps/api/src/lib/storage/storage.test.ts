@@ -1,5 +1,8 @@
 import { mkdtempSync, statSync } from "node:fs";
-import { PRODUCTION_PAYMENT_ENV } from "../../testing/production-env.js";
+import {
+  PRODUCTION_NOTIFICATIONS_ENV,
+  PRODUCTION_PAYMENT_ENV,
+} from "../../testing/production-env.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -126,6 +129,7 @@ describe("storage configuration", () => {
     NODE_ENV: "production",
     TRUST_PROXY_HOPS: "0",
     ...PRODUCTION_PAYMENT_ENV,
+    ...PRODUCTION_NOTIFICATIONS_ENV,
   };
 
   it("defaults to local disk (apps/api/.storage) outside production", () => {

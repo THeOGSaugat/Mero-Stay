@@ -12,7 +12,7 @@
     "apps/web"
   ],
   "scripts": {
-    "dev": "concurrently --names api,web,jobs --prefix-colors blue,green,magenta --kill-others-on-fail \"npm run dev -w @merostay/api\" \"npm run dev -w @merostay/web\" \"npm run jobs:hold-release:watch -w @merostay/api\"",
+    "dev": "concurrently --names api,web,jobs,notify --prefix-colors blue,green,magenta,cyan --kill-others-on-fail \"npm run dev -w @merostay/api\" \"npm run dev -w @merostay/web\" \"npm run jobs:hold-release:watch -w @merostay/api\" \"npm run jobs:notifications:watch -w @merostay/api\"",
     "start": "concurrently --names api,web --prefix-colors blue,green --kill-others \"npm run start -w @merostay/api\" \"npm run start -w @merostay/web\"",
     "dev:api": "npm run dev -w @merostay/api",
     "dev:web": "npm run dev -w @merostay/web",
@@ -34,7 +34,9 @@
     "db:seed:sample": "npm run db:seed:sample -w @merostay/api",
     "db:check": "npm run db:check -w @merostay/api",
     "jobs:hold-release": "npm run jobs:hold-release -w @merostay/api",
-    "jobs:hold-release:watch": "npm run jobs:hold-release:watch -w @merostay/api"
+    "jobs:hold-release:watch": "npm run jobs:hold-release:watch -w @merostay/api",
+    "jobs:notifications": "npm run jobs:notifications -w @merostay/api",
+    "jobs:notifications:watch": "npm run jobs:notifications:watch -w @merostay/api"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

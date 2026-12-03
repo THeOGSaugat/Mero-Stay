@@ -1,3 +1,4 @@
+import { queueItemsConfirmed } from "../modules/notifications/outbox.js";
 import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
 import {
   calculateItemCharges,
@@ -500,17 +501,16 @@ export async function seedDatabase(prisma: PrismaClient): Promise<SeedSummary> {
     // The homestay is paid at the property, so its commission is invoiced to the provider
     // (same function the trip-confirm flow uses, ADR 0007).
     await issueCommissionInvoices(tx, trip1.id, new Date());
-    await tx.notification.create({
-      data: {
-        userId: customer.id,
-        tripId: trip1.id,
-        channel: "SMS",
-        provider: "sparrow_sms",
-        recipient: "+9779800000009",
-        template: "trip_confirmed",
-        payload: { reference: trip1.reference },
-      },
+    // The booking notifications, through the outbox like the confirm flow (Phase 16, ADR 0022).
+    const confirmedItems = await tx.bookingItem.findMany({
+      where: { tripId: trip1.id, status: "CONFIRMED" },
+      select: { id: true },
     });
+    await queueItemsConfirmed(
+      tx,
+      trip1.id,
+      confirmedItems.map((i) => i.id),
+    );
 
     // ------------------------------------- trip 2: ABC guide, completed, with a review
     const guideCharges = calculateItemCharges({

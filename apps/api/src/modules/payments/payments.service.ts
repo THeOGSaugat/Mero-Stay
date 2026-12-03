@@ -1,3 +1,4 @@
+import { queueItemsConfirmed, queuePaymentReceived } from "../notifications/outbox.js";
 import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import { assertItemTransition, assertPaymentTransition } from "../../domain/booking-item-status.js";
@@ -339,6 +340,7 @@ export function createPaymentsService({ prisma, now, config }: PaymentsServiceDe
     });
 
     const allocations = planAllocation(lines, capturedMinor);
+    const confirmedIds: string[] = [];
     // Allocations first: the item status guard checks each new status against them.
     await tx.paymentAllocation.createMany({
       data: allocations.map((a) => ({
@@ -362,6 +364,7 @@ export function createPaymentsService({ prisma, now, config }: PaymentsServiceDe
           where: { id: item.id },
           data: { paymentStatus, status: "CONFIRMED", confirmedAt: completedAt },
         });
+        confirmedIds.push(item.id);
       } else {
         await tx.bookingItem.update({ where: { id: item.id }, data: { paymentStatus } });
       }
@@ -373,6 +376,9 @@ export function createPaymentsService({ prisma, now, config }: PaymentsServiceDe
         data: { status: "CONFIRMED", confirmedAt: completedAt, expiresAt: null },
       });
     }
+    // Outbox (ADR 0022): a receipt for the money, and the confirmation of the items it paid.
+    await queuePaymentReceived(tx, payment.id);
+    await queueItemsConfirmed(tx, trip.id, confirmedIds);
   }
 
   /**

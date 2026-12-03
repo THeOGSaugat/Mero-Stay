@@ -81,7 +81,7 @@ Listing types in the MVP:
 | `audit_log` | Append-only record of admin writes and sensitive partner writes (ADR 0008) | actor user + role, `action`, `entity_type`/`entity_id`, `before`/`after` (no secrets: CHECK), `ip`, `request_id`; UPDATE/DELETE refused by a trigger |
 | `idempotency_keys` | Remembered `Idempotency-Key`s so a retried write returns the first result (ADR 0008) | user, key (unique per user), scope, request fingerprint, resource id, status |
 | `reviews` | One verified review per booking item (Phase 15, ADR 0021) | `booking_item_id` (unique), author = the trip's customer, `rating` 1–5, title ≤ 120, body ≤ 2000 (immutable), PUBLISHED \| HIDDEN (final) with who/when/why; eligibility re-checked by a trigger (the service over in Nepal time, not cancelled or voided). The listing's rating is computed from PUBLISHED reviews when read. `provider_reply` unused |
-| `notifications` | SMS/email records (shape) | `channel`, `provider` (text), recipient, template, status |
+| `notifications` | The email/SMS **outbox** (Phase 16, ADR 0022): written in the business transaction, sent by the worker | `channel`, recipient (email or E.164), template, payload (snapshot), status PENDING → PROCESSING → SENT \| FAILED, `attempts`, `next_attempt_at`, `dedupe_key` (unique), `sensitive` (payload erased once final, CHECK), `provider` (`ses`, `sparrow`, `log`; text) |
 
 ### Booking item money (all enforced by CHECK constraints)
 
@@ -164,7 +164,7 @@ Example: **trekking permits** (TIMS / ACAP), sold per person.
 | Refunds | `payments` row with `kind = REFUND` + allocations; item `refunded_minor` and `payment_status` | Schema |
 | Payouts / invoices | Fill `payouts` / `provider_invoices`; link items via `payout_id` / `commission_invoice_id` | Schema |
 | Reviews | Review service enforces "completed item only, one per item" on the existing table | Schema |
-| Notifications | `NotificationService` writes `notifications` rows; new provider = new `provider` text value | Schema |
+| Notifications | Events write `notifications` outbox rows (`modules/notifications/outbox.ts`); a new provider is an adapter in `lib/notifications/` plus a `provider` text value; a new message is a template | Built (Phase 16, ADR 0022) |
 | Multi-currency trips | Currency already on listings, items and trips; relax the one-currency rule in `summarizeTrip` and add FX rate columns to items | Existing columns |
 | Per-provider / per-listing commission | Already supported: `providers.commission_rate_bps`, `listings.commission_rate_bps`; future rule tables can feed the same resolver | Booking items (rate is stored per item) |
 | Bus seat selection | Seat numbers in `booking_items.attributes` today; a `seat_assignments` table later if seat maps are built | Core tables |

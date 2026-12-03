@@ -109,6 +109,7 @@ Safety: the tests read **only** `TEST_DATABASE_URL`, never `DATABASE_URL`; they 
 | `apps/api/.env` | `SESSION_TTL_HOURS` | *Optional.* Session lifetime in hours (default 168 = 7 days) |
 | `apps/api/.env` | `SESSION_COOKIE_SECURE` | *Optional.* HTTPS-only cookie. Default `true` in production (where `false` is refused), `false` locally |
 | `apps/api/.env` | `PAYMENT_GATEWAYS` | *Optional locally, required in production.* Comma list: `esewa`, `khalti`, `simulated` (test mode; refused in production). Unset = online payment endpoints return 503 (ADR 0017). The old `PAYMENT_GATEWAY` is refused |
+| `apps/api/.env` | `NOTIFICATIONS_MODE` | *Production only.* Unset/`live`: send with Amazon SES and Sparrow SMS (needs `AWS_REGION`, `SES_FROM_EMAIL`, `SPARROW_SMS_TOKEN`, `SPARROW_SMS_FROM`); `log`: send nothing. **Locally every message is only printed, whatever this says** (ADR 0022) |
 | `apps/api/.env` | `PAYMENT_SIMULATOR_ENABLED` | *Optional, dev only.* `true` turns on the checkout's "🧪 Simulate successful payment (dev only)" button ([payments.md](payments.md#the-dev-payment-simulator)). Default `false`; ignored (404) when `NODE_ENV=production` |
 | `apps/api/.env` | `PAYMENT_MODE` | *Optional.* `uat` (default: eSewa UAT / Khalti sandbox URLs) or `production` (required in production) |
 | `apps/api/.env` | `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY` | Required when `esewa` is listed. Sandbox values: [payments.md](payments.md). Never commit real ones |
@@ -136,6 +137,8 @@ invalid ones (without printing their values).
 | `npm run dev:api` / `npm run dev:web` | Start just one of them (no worker) |
 | `npm run jobs:hold-release` | Release inventory held by abandoned trips once, then exit |
 | `npm run jobs:hold-release:watch` | Same, every `HOLD_RELEASE_INTERVAL_SECONDS` until stopped (Ctrl+C) |
+| `npm run jobs:notifications` | Send the email/SMS waiting in the outbox once, then exit. Locally nothing is sent: each message is printed (ADR 0022) |
+| `npm run jobs:notifications:watch` | Same, every `NOTIFICATIONS_INTERVAL_SECONDS` (default 15); `npm run dev` starts it |
 | `npm run build` | Production build of API and web |
 | `npm start` | Run the production builds (after `npm run build`) |
 

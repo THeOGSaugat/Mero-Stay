@@ -127,6 +127,14 @@ through the real Khalti sandbox will fail. The older sample data is `npm run db:
   cron/scheduler, or run `node apps/api/dist/scripts/hold-release.js --watch` as one always-on worker
   process. It is idempotent and safe if two runs overlap. It needs `DATABASE_URL` and the payment
   settings (it asks eSewa/Khalti about payments of holds about to end; ADR 0017).
+- **Run the notifications worker** (ADR 0022), otherwise no email or SMS leaves the outbox:
+  `node apps/api/dist/scripts/notifications.js --watch` as an always-on worker, or the same without
+  `--watch` every minute from the scheduler. Several may run at once. It needs `DATABASE_URL` and
+  the notification settings: `AWS_REGION`, `SES_FROM_EMAIL` (a verified SES sender), AWS keys or an
+  IAM role, `SPARROW_SMS_TOKEN`, `SPARROW_SMS_FROM` and `PUBLIC_WEB_URL` (links in messages). The API
+  and the worker refuse to start in production without them, unless `NOTIFICATIONS_MODE=log` (send
+  nothing, log without message bodies). Locally `npm run dev` starts the worker and every message is
+  only printed to the terminal.
 - **Online payments (ADR 0017):** set `PAYMENT_GATEWAYS=esewa,khalti` (`simulated` is refused),
   `PAYMENT_MODE=production`, the production eSewa product code and secret, the Khalti live secret
   key (from the secret store, never a committed file) and `PUBLIC_WEB_URL` (the public https web
@@ -135,8 +143,8 @@ through the real Khalti sandbox will fail. The older sample data is `npm run db:
   credentials: [docs/development/payments.md](docs/development/payments.md).
 - **Admins:** the FIRST admin is created by an operator in the database (`UPDATE users SET role =
   'ADMIN' WHERE email = '…';` for an account with a password). Further admins are added in the
-  console (Admins → Add admin): it shows a one-time setup link (24 h) to hand over in person or by
-  phone; the new admin chooses their own password (ADR 0018). The last active admin can never be
+  console (Admins → Add admin): it emails a one-time setup link (24 h) to the new admin and shows it
+  once to you as a fallback; the new admin chooses their own password (ADR 0018, ADR 0022). The last active admin can never be
   suspended.
 - **Payouts** (ADR 0018): once a month, Payouts → Prepare payouts for last month, Schedule each
   batch (the provider's bank account must be verified), make the bank transfer outside MeroStay,

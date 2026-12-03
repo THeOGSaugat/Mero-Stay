@@ -1,3 +1,4 @@
+import { queueItemsConfirmed } from "../notifications/outbox.js";
 import { randomBytes } from "node:crypto";
 import {
   cancellationSnapshot,
@@ -578,6 +579,7 @@ export function createTripsService({
 
       const confirmedAt = now();
       let awaitingPayment = false;
+      const confirmedIds: string[] = [];
       for (const item of items) {
         if (paymentMethodOf(item.paymentStatus) === "pay_at_property") {
           assertItemTransition(item.status, "CONFIRMED");
@@ -586,6 +588,7 @@ export function createTripsService({
             where: { id: item.id },
             data: { status: "CONFIRMED", confirmedAt },
           });
+          confirmedIds.push(item.id);
         } else {
           awaitingPayment = true; // stays PENDING / UNPAID until it is paid online (ADR 0007)
         }
@@ -599,6 +602,9 @@ export function createTripsService({
         confirmedAt: awaitingPayment ? null : confirmedAt,
         expiresAt: awaitingPayment ? holdUntil() : null,
       });
+      // Outbox (ADR 0022): the pay-at-property items are confirmed now; online items are
+      // announced when their payment succeeds (payments.service recordSuccess).
+      await queueItemsConfirmed(tx, trip.id, confirmedIds);
     }, TX_OPTIONS);
     return getTrip(tripId, ownerId);
   }

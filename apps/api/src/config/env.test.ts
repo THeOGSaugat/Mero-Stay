@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRODUCTION_PAYMENT_ENV } from "../testing/production-env.js";
+import { PRODUCTION_NOTIFICATIONS_ENV, PRODUCTION_PAYMENT_ENV } from "../testing/production-env.js";
 import { parseEnv } from "./env.js";
 
 const validUrl =
@@ -14,6 +14,7 @@ describe("parseEnv", () => {
       DATABASE_URL: validUrl,
       SESSION_TTL_HOURS: 168,
       HOLD_RELEASE_INTERVAL_SECONDS: 60,
+      NOTIFICATIONS_INTERVAL_SECONDS: 15,
     });
   });
 
@@ -64,6 +65,7 @@ describe("parseEnv", () => {
         STORAGE_DRIVER: "local",
         STORAGE_LOCAL_DIR: "/var/lib/merostay/documents",
         ...PRODUCTION_PAYMENT_ENV,
+        ...PRODUCTION_NOTIFICATIONS_ENV,
       }).NODE_ENV,
     ).toBe("production");
   });
